@@ -2245,6 +2245,10 @@
           "creatorId": {
             "type": "number"
           },
+          "dealId": {
+            "minimum": 1,
+            "type": "number"
+          },
           "description": {
             "type": "string"
           },
@@ -3906,6 +3910,10 @@
             },
             "type": "array"
           },
+          "dealId": {
+            "minimum": 1,
+            "type": "number"
+          },
           "description": {
             "type": "string"
           },
@@ -5417,6 +5425,13 @@
       },
       "ExportCompaniesDto": {
         "properties": {
+          "acquisitionSources": {
+            "description": "Acquisition sources, e.g. website, call, booking",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "amountMax": {
             "nullable": true,
             "type": "number"
@@ -5503,17 +5518,37 @@
           "folderId": {
             "type": "number"
           },
+          "groupBy": {
+            "enum": [
+              "type",
+              "status",
+              "city",
+              "owner"
+            ],
+            "type": "string"
+          },
           "hasDatevDebtorNumber": {
             "type": "boolean"
           },
           "hasLogo": {
             "type": "boolean"
           },
+          "hasOpenDeal": {
+            "type": "boolean"
+          },
           "includeArchived": {
             "type": "boolean"
           },
+          "lastActivityBefore": {
+            "format": "date-time",
+            "type": "string"
+          },
           "leitwegId": {
             "type": "string"
+          },
+          "listId": {
+            "minimum": 1,
+            "type": "number"
           },
           "maxContactCount": {
             "type": "number"
@@ -5523,6 +5558,11 @@
           },
           "name": {
             "type": "string"
+          },
+          "noActivitySinceDays": {
+            "maximum": 3650,
+            "minimum": 1,
+            "type": "number"
           },
           "offerTypeFilter": {
             "nullable": true,
@@ -5554,6 +5594,10 @@
           "registerNumber": {
             "type": "string"
           },
+          "rules": {
+            "description": "Conditions of an automatic list: { match: 'all'|'any', items: [{ field, op, value? } | { match, conditions: [...] }] }; groups one level deep, at most 20 conditions",
+            "type": "object"
+          },
           "searchQuery": {
             "type": "string"
           },
@@ -5562,6 +5606,11 @@
           },
           "sector": {
             "type": "string"
+          },
+          "segmentId": {
+            "description": "Automatic list whose hand-added and excluded records apply",
+            "minimum": 1,
+            "type": "number"
           },
           "selectedFields": {
             "items": {
@@ -5687,6 +5736,13 @@
       },
       "ExportContactsDto": {
         "properties": {
+          "acquisitionSources": {
+            "description": "Acquisition sources, e.g. website, call, booking",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "amountMax": {
             "nullable": true,
             "type": "number"
@@ -5784,14 +5840,39 @@
             ],
             "type": "string"
           },
+          "groupBy": {
+            "enum": [
+              "type",
+              "status",
+              "city",
+              "owner"
+            ],
+            "type": "string"
+          },
           "hasAvatar": {
+            "type": "boolean"
+          },
+          "hasOpenDeal": {
             "type": "boolean"
           },
           "includeArchived": {
             "type": "boolean"
           },
+          "lastActivityBefore": {
+            "format": "date-time",
+            "type": "string"
+          },
           "lastName": {
             "type": "string"
+          },
+          "listId": {
+            "minimum": 1,
+            "type": "number"
+          },
+          "noActivitySinceDays": {
+            "maximum": 3650,
+            "minimum": 1,
+            "type": "number"
           },
           "offerTypeFilter": {
             "nullable": true,
@@ -5820,6 +5901,10 @@
             "nullable": true,
             "type": "string"
           },
+          "rules": {
+            "description": "Conditions of an automatic list: { match: 'all'|'any', items: [{ field, op, value? } | { match, conditions: [...] }] }; groups one level deep, at most 20 conditions",
+            "type": "object"
+          },
           "salutations": {
             "items": {
               "enum": [
@@ -5836,6 +5921,11 @@
           },
           "sector": {
             "type": "string"
+          },
+          "segmentId": {
+            "description": "Automatic list whose hand-added and excluded records apply",
+            "minimum": 1,
+            "type": "number"
           },
           "selectedFields": {
             "items": {
@@ -8342,6 +8432,13 @@
       },
       "QueryCompaniesDto": {
         "properties": {
+          "acquisitionSources": {
+            "description": "Acquisition sources, e.g. website, call, booking",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "amountMax": {
             "nullable": true,
             "type": "number"
@@ -8409,17 +8506,37 @@
           "email": {
             "type": "string"
           },
+          "groupBy": {
+            "enum": [
+              "type",
+              "status",
+              "city",
+              "owner"
+            ],
+            "type": "string"
+          },
           "hasDatevDebtorNumber": {
             "type": "boolean"
           },
           "hasLogo": {
             "type": "boolean"
           },
+          "hasOpenDeal": {
+            "type": "boolean"
+          },
           "includeArchived": {
             "type": "boolean"
           },
+          "lastActivityBefore": {
+            "format": "date-time",
+            "type": "string"
+          },
           "leitwegId": {
             "type": "string"
+          },
+          "listId": {
+            "minimum": 1,
+            "type": "number"
           },
           "maxContactCount": {
             "type": "number"
@@ -8429,6 +8546,11 @@
           },
           "name": {
             "type": "string"
+          },
+          "noActivitySinceDays": {
+            "maximum": 3650,
+            "minimum": 1,
+            "type": "number"
           },
           "offerTypeFilter": {
             "nullable": true,
@@ -8460,6 +8582,10 @@
           "registerNumber": {
             "type": "string"
           },
+          "rules": {
+            "description": "Conditions of an automatic list: { match: 'all'|'any', items: [{ field, op, value? } | { match, conditions: [...] }] }; groups one level deep, at most 20 conditions",
+            "type": "object"
+          },
           "searchQuery": {
             "type": "string"
           },
@@ -8468,6 +8594,11 @@
           },
           "sector": {
             "type": "string"
+          },
+          "segmentId": {
+            "description": "Automatic list whose hand-added and excluded records apply",
+            "minimum": 1,
+            "type": "number"
           },
           "skip": {
             "default": 0,
@@ -8566,6 +8697,13 @@
       },
       "QueryContactsDto": {
         "properties": {
+          "acquisitionSources": {
+            "description": "Acquisition sources, e.g. website, call, booking",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "amountMax": {
             "nullable": true,
             "type": "number"
@@ -8644,14 +8782,39 @@
             ],
             "type": "string"
           },
+          "groupBy": {
+            "enum": [
+              "type",
+              "status",
+              "city",
+              "owner"
+            ],
+            "type": "string"
+          },
           "hasAvatar": {
+            "type": "boolean"
+          },
+          "hasOpenDeal": {
             "type": "boolean"
           },
           "includeArchived": {
             "type": "boolean"
           },
+          "lastActivityBefore": {
+            "format": "date-time",
+            "type": "string"
+          },
           "lastName": {
             "type": "string"
+          },
+          "listId": {
+            "minimum": 1,
+            "type": "number"
+          },
+          "noActivitySinceDays": {
+            "maximum": 3650,
+            "minimum": 1,
+            "type": "number"
           },
           "offerTypeFilter": {
             "nullable": true,
@@ -8680,6 +8843,10 @@
             "nullable": true,
             "type": "string"
           },
+          "rules": {
+            "description": "Conditions of an automatic list: { match: 'all'|'any', items: [{ field, op, value? } | { match, conditions: [...] }] }; groups one level deep, at most 20 conditions",
+            "type": "object"
+          },
           "salutations": {
             "items": {
               "enum": [
@@ -8696,6 +8863,11 @@
           },
           "sector": {
             "type": "string"
+          },
+          "segmentId": {
+            "description": "Automatic list whose hand-added and excluded records apply",
+            "minimum": 1,
+            "type": "number"
           },
           "skip": {
             "default": 0,
@@ -8784,6 +8956,48 @@
           },
           "withoutProject": {
             "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "QueryCrmRecordsDto": {
+        "properties": {
+          "archived": {
+            "description": "The archived records instead of the active ones",
+            "type": "boolean"
+          },
+          "searchQuery": {
+            "description": "Searched in name, number and e-mail",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "skip": {
+            "default": 0,
+            "minimum": 0,
+            "type": "number"
+          },
+          "sortBy": {
+            "enum": [
+              "name",
+              "number",
+              "type",
+              "status",
+              "city"
+            ],
+            "type": "string"
+          },
+          "sortType": {
+            "enum": [
+              "ASC",
+              "DESC"
+            ],
+            "type": "string"
+          },
+          "take": {
+            "default": 25,
+            "maximum": 200,
+            "minimum": 1,
+            "type": "number"
           }
         },
         "type": "object"
@@ -11245,6 +11459,11 @@
             },
             "type": "array"
           },
+          "dealId": {
+            "minimum": 1,
+            "nullable": true,
+            "type": "number"
+          },
           "description": {
             "type": "string"
           },
@@ -12571,6 +12790,20 @@
         },
         "required": [
           "status"
+        ],
+        "type": "object"
+      },
+      "UpdateTaskDealDto": {
+        "properties": {
+          "dealId": {
+            "description": "The deal the task belongs to; null unlinks it",
+            "minimum": 1,
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "required": [
+          "dealId"
         ],
         "type": "object"
       },
@@ -22043,6 +22276,90 @@
         "tags": [
           "CRM Metadata",
           "CRM Metadata"
+        ]
+      }
+    },
+    "/api/v1/crm/records/organization/{orgId}/query": {
+      "post": {
+        "operationId": "NxCrmRecordsController_query",
+        "parameters": [
+          {
+            "description": "Organization ID",
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueryCrmRecordsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Contacts and companies in one list, sorted and paged; each side only as far as the caller may read it",
+        "tags": [
+          "Contacts",
+          "Contacts"
+        ]
+      }
+    },
+    "/api/v1/crm/records/organization/{orgId}/sources": {
+      "get": {
+        "operationId": "NxCrmRecordsController_sources",
+        "parameters": [
+          {
+            "description": "Organization ID",
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "The acquisition sources of the contacts and companies the caller may read, with their counts",
+        "tags": [
+          "Contacts",
+          "Contacts"
         ]
       }
     },
@@ -31714,6 +32031,42 @@
         ]
       }
     },
+    "/api/v1/mailing/compose/references/deal/{dealId}": {
+      "get": {
+        "operationId": "NxMailComposeController_dealHistory",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dealId",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "The mails sent about a deal, scheduled ones first",
+        "tags": [
+          "Mailing",
+          "Mailing"
+        ]
+      }
+    },
     "/api/v1/mailing/compose/{id}": {
       "get": {
         "operationId": "NxMailComposeController_detail",
@@ -34746,6 +35099,52 @@
         ]
       }
     },
+    "/api/v1/sales-pipeline/deals/{dealId}/appointments": {
+      "post": {
+        "operationId": "NxDealsController_getDealAppointments",
+        "parameters": [
+          {
+            "description": "Deal ID",
+            "in": "path",
+            "name": "dealId",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TablePaginatorDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List the appointments of a deal the caller may read, paged",
+        "tags": [
+          "Deals"
+        ]
+      }
+    },
     "/api/v1/sales-pipeline/deals/{dealId}/companies": {
       "post": {
         "operationId": "NxDealsController_addCompaniesToDeal",
@@ -35208,6 +35607,52 @@
           }
         ],
         "summary": "Add a tag to a deal",
+        "tags": [
+          "Deals"
+        ]
+      }
+    },
+    "/api/v1/sales-pipeline/deals/{dealId}/tasks": {
+      "post": {
+        "operationId": "NxDealsController_getDealTasks",
+        "parameters": [
+          {
+            "description": "Deal ID",
+            "in": "path",
+            "name": "dealId",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TablePaginatorDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List the tasks of a deal, paged",
         "tags": [
           "Deals"
         ]
@@ -36434,8 +36879,8 @@
                 "createdAt",
                 "comments",
                 "subtasks",
-                "dueDate",
-                "taskNumber"
+                "taskNumber",
+                "dueDate"
               ],
               "type": "string"
             }
@@ -36674,8 +37119,8 @@
                 "createdAt",
                 "comments",
                 "subtasks",
-                "dueDate",
-                "taskNumber"
+                "taskNumber",
+                "dueDate"
               ],
               "type": "string"
             }
@@ -37580,8 +38025,8 @@
                 "createdAt",
                 "comments",
                 "subtasks",
-                "dueDate",
-                "taskNumber"
+                "taskNumber",
+                "dueDate"
               ],
               "type": "string"
             }
@@ -38549,6 +38994,51 @@
           }
         ],
         "summary": "Update task assignee",
+        "tags": [
+          "Tasks"
+        ]
+      }
+    },
+    "/api/v1/task-manager/tasks/{id}/update-deal": {
+      "post": {
+        "operationId": "NxTasksController_updateDeal",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTaskDealDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Link a task to a sales deal, or unlink it with dealId null",
         "tags": [
           "Tasks"
         ]
