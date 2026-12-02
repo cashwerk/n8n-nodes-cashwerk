@@ -788,6 +788,17 @@
         ],
         "type": "object"
       },
+      "ConfirmPurchaseOrderDTO": {
+        "properties": {
+          "supplierConfirmationNumber": {
+            "description": "The supplier's order confirmation number (AB-Nr.); on a confirmed order it replaces the stored one",
+            "example": "AB-2026-4711",
+            "maxLength": 100,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ContentBoundsMmDTO": {
         "properties": {
           "contentBottom": {
@@ -4398,6 +4409,22 @@
         ],
         "type": "object"
       },
+      "CrmRecordRefDto": {
+        "properties": {
+          "id": {
+            "minimum": 1,
+            "type": "number"
+          },
+          "kind": {
+            "enum": [
+              "contact",
+              "company"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "DateOverrideItemDto": {
         "properties": {
           "date": {
@@ -6041,6 +6068,97 @@
           },
           "withoutProject": {
             "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "ExportCrmRecordsDto": {
+        "properties": {
+          "archived": {
+            "description": "The archived records instead of the active ones",
+            "type": "boolean"
+          },
+          "driveId": {
+            "description": "Drive to store the file in; the caller's own drive when left out",
+            "type": "number"
+          },
+          "folderId": {
+            "description": "Folder in that drive; its root when left out",
+            "type": "number"
+          },
+          "kinds": {
+            "description": "Only contacts or only companies; both when left out",
+            "items": {
+              "enum": [
+                "contact",
+                "company"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "listId": {
+            "description": "A hand-picked list of contacts and companies: its members only",
+            "minimum": 1,
+            "type": "number"
+          },
+          "records": {
+            "description": "The marked rows; when given, the list and filters are ignored",
+            "items": {
+              "$ref": "#/components/schemas/CrmRecordRefDto"
+            },
+            "maxItems": 5000,
+            "type": "array"
+          },
+          "rules": {
+            "description": "Conditions of a list of contacts and companies: { match: 'all'|'any', items: [{ field, op, value? } | { match, conditions: [...] }] }; the fields both have, at most 20 conditions",
+            "type": "object"
+          },
+          "searchQuery": {
+            "description": "Searched in name, number and e-mail",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "segmentId": {
+            "description": "An automatic list of contacts and companies: its rules and its records added or excluded by hand",
+            "minimum": 1,
+            "type": "number"
+          },
+          "sortBy": {
+            "enum": [
+              "name",
+              "number",
+              "email",
+              "type",
+              "status",
+              "city"
+            ],
+            "type": "string"
+          },
+          "sortType": {
+            "enum": [
+              "ASC",
+              "DESC"
+            ],
+            "type": "string"
+          },
+          "statuses": {
+            "description": "Contact and company statuses",
+            "items": {
+              "maxLength": 40,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "type": "array"
+          },
+          "types": {
+            "description": "Contact and company types; a type only one side has matches nothing on the other",
+            "items": {
+              "maxLength": 40,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "type": "array"
           }
         },
         "type": "object"
@@ -8327,6 +8445,10 @@
             "description": "Purchase orders that count: sent, confirmed, partly or fully received",
             "type": "number"
           },
+          "ordered": {
+            "description": "Ordered value of the counted orders after the state rules (a received order: what arrived), net. Set by the commitments route",
+            "type": "number"
+          },
           "prepaid": {
             "description": "Paid to suppliers in advance, gross. 0 until outgoing payments exist; never reduces the Obligo",
             "type": "number"
@@ -8966,10 +9088,35 @@
             "description": "The archived records instead of the active ones",
             "type": "boolean"
           },
+          "kinds": {
+            "description": "Only contacts or only companies; both when left out",
+            "items": {
+              "enum": [
+                "contact",
+                "company"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "listId": {
+            "description": "A hand-picked list of contacts and companies: its members only",
+            "minimum": 1,
+            "type": "number"
+          },
+          "rules": {
+            "description": "Conditions of a list of contacts and companies: { match: 'all'|'any', items: [{ field, op, value? } | { match, conditions: [...] }] }; the fields both have, at most 20 conditions",
+            "type": "object"
+          },
           "searchQuery": {
             "description": "Searched in name, number and e-mail",
             "maxLength": 200,
             "type": "string"
+          },
+          "segmentId": {
+            "description": "An automatic list of contacts and companies: its rules and its records added or excluded by hand",
+            "minimum": 1,
+            "type": "number"
           },
           "skip": {
             "default": 0,
@@ -8980,6 +9127,7 @@
             "enum": [
               "name",
               "number",
+              "email",
               "type",
               "status",
               "city"
@@ -8993,11 +9141,145 @@
             ],
             "type": "string"
           },
+          "statuses": {
+            "description": "Contact and company statuses",
+            "items": {
+              "maxLength": 40,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "type": "array"
+          },
           "take": {
             "default": 25,
             "maximum": 200,
             "minimum": 1,
             "type": "number"
+          },
+          "types": {
+            "description": "Contact and company types; a type only one side has matches nothing on the other",
+            "items": {
+              "maxLength": 40,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "QueryPurchaseOrdersDTO": {
+        "properties": {
+          "amountMax": {
+            "nullable": true,
+            "type": "number"
+          },
+          "amountMin": {
+            "nullable": true,
+            "type": "number"
+          },
+          "dateFrom": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "dateTo": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "deliveryDateFrom": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "deliveryDateTo": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "dueDateFrom": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "dueDateTo": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "includeArchived": {
+            "type": "boolean"
+          },
+          "offerTypeFilter": {
+            "nullable": true,
+            "type": "string"
+          },
+          "organizationId": {
+            "type": "number"
+          },
+          "projectIds": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "providerFilter": {
+            "nullable": true,
+            "type": "string"
+          },
+          "recipientFilter": {
+            "nullable": true,
+            "type": "string"
+          },
+          "searchQuery": {
+            "type": "string"
+          },
+          "skip": {
+            "default": 0,
+            "minimum": 0,
+            "type": "number"
+          },
+          "sortBy": {
+            "type": "string"
+          },
+          "sortType": {
+            "enum": [
+              "ASC",
+              "DESC"
+            ],
+            "type": "string"
+          },
+          "statusFilter": {
+            "nullable": true,
+            "type": "string"
+          },
+          "subjectFilter": {
+            "nullable": true,
+            "type": "string"
+          },
+          "supplierId": {
+            "description": "Only the purchase orders to this supplier (CRM company id)",
+            "minimum": 1,
+            "type": "number"
+          },
+          "take": {
+            "default": 10,
+            "minimum": 1,
+            "type": "number"
+          },
+          "typeFilter": {
+            "nullable": true,
+            "type": "string"
+          },
+          "userIds": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "withoutProject": {
+            "type": "boolean"
           }
         },
         "type": "object"
@@ -22279,6 +22561,53 @@
         ]
       }
     },
+    "/api/v1/crm/records/organization/{orgId}/export/csv": {
+      "post": {
+        "operationId": "NxCrmRecordsController_exportCsv",
+        "parameters": [
+          {
+            "description": "Organization ID",
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportCrmRecordsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Contacts and companies in one CSV file: the given rows, or the list, search and filters given; each side only as far as the caller may export and read it",
+        "tags": [
+          "Contacts",
+          "Contacts"
+        ]
+      }
+    },
     "/api/v1/crm/records/organization/{orgId}/query": {
       "post": {
         "operationId": "NxCrmRecordsController_query",
@@ -30857,9 +31186,39 @@
             }
           },
           {
+            "description": "Only this purchase order; no row while it does not count (a draft, cancelled or archived order)",
+            "in": "query",
+            "name": "purchaseOrderId",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
             "description": "Only orders expected on or before this instant, plus those without a delivery date",
             "in": "query",
             "name": "until",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only the purchase orders derived from this customer order (offer, order form or supplement id)",
+            "in": "query",
+            "name": "sourceOrderId",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Only orders dated on or after this instant (the order date), as for \"ordered this year\"",
+            "in": "query",
+            "name": "orderedFrom",
             "required": false,
             "schema": {
               "format": "date-time",
@@ -30918,7 +31277,7 @@
             "api-key": []
           }
         ],
-        "summary": "Get the open order value (Bestellobligo) and the received-not-invoiced value per purchase order, of the organisation or of one project or supplier, with totals and the expected delivery date",
+        "summary": "Get the open order value (Bestellobligo) and the received-not-invoiced value per purchase order, of the organisation or of one project, supplier, purchase order or customer order, with totals and the expected delivery date",
         "tags": [
           "PurchaseOrder",
           "Invoicing",
@@ -31018,7 +31377,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TablePaginatorDto"
+                "$ref": "#/components/schemas/QueryPurchaseOrdersDTO"
               }
             }
           },
@@ -31043,7 +31402,7 @@
             "api-key": []
           }
         ],
-        "summary": "Query purchase orders to suppliers with pagination and filters; each row carries its open order value (Bestellobligo) and the result the totals of every filtered row",
+        "summary": "Query purchase orders to suppliers with pagination and filters, optionally of one supplier; each row carries its open order value (Bestellobligo) and the result the totals of every filtered row",
         "tags": [
           "PurchaseOrder",
           "Invoicing",
@@ -31148,6 +31507,16 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmPurchaseOrderDTO"
+              }
+            }
+          },
+          "required": false
+        },
         "responses": {
           "401": {
             "description": "Unauthorized - Invalid or missing API key/token"
@@ -31164,7 +31533,7 @@
             "api-key": []
           }
         ],
-        "summary": "Mark a sent purchase order as confirmed by the supplier",
+        "summary": "Mark a sent purchase order as confirmed by the supplier, optionally with the supplier's order confirmation number (AB-Nr.); on a confirmed order a given number replaces the stored one",
         "tags": [
           "PurchaseOrder",
           "Invoicing",
