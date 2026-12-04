@@ -646,6 +646,37 @@
         ],
         "type": "object"
       },
+      "ChatLocationDto": {
+        "properties": {
+          "accuracy": {
+            "description": "Radius in metres the position is good to",
+            "example": 8,
+            "minimum": 0,
+            "type": "number"
+          },
+          "address": {
+            "description": "Street address from the sender's reverse geocoding",
+            "example": "Kaiserstraße 41, 60329 Frankfurt am Main",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "lat": {
+            "description": "Latitude in degrees",
+            "example": 50.107,
+            "type": "number"
+          },
+          "lng": {
+            "description": "Longitude in degrees",
+            "example": 8.664,
+            "type": "number"
+          }
+        },
+        "required": [
+          "lat",
+          "lng"
+        ],
+        "type": "object"
+      },
       "CheckUserAvailabilityDto": {
         "properties": {
           "end": {
@@ -1543,6 +1574,10 @@
           "name": {
             "type": "string"
           },
+          "noPostalMail": {
+            "description": "Keine Post: postal list exports leave this record out unless asked to keep it",
+            "type": "boolean"
+          },
           "notes": {
             "type": "string"
           },
@@ -1632,7 +1667,10 @@
               "OTHER",
               "SUPPLIER",
               "PARTNER",
-              "SUB_CONTRACTOR"
+              "SUB_CONTRACTOR",
+              "COMPETITOR",
+              "SUBSIDIARY",
+              "PARENT_COMPANY"
             ],
             "type": "string"
           },
@@ -1700,6 +1738,10 @@
           },
           "lastName": {
             "type": "string"
+          },
+          "noPostalMail": {
+            "description": "Keine Post: postal list exports leave this record out unless asked to keep it",
+            "type": "boolean"
           },
           "notes": {
             "type": "string"
@@ -1800,7 +1842,13 @@
               "CUSTOMER",
               "PRIVATE_CUSTOMER",
               "CONTACT_PERSON",
-              "OTHER"
+              "OTHER",
+              "DECISION_MAKER",
+              "INVOICE_RECIPIENT",
+              "MANAGING_DIRECTOR",
+              "FORMER_EMPLOYEE",
+              "CONSULTANT",
+              "INTERNAL"
             ],
             "type": "string"
           },
@@ -1958,6 +2006,30 @@
           "date",
           "isUnavailable",
           "timezone"
+        ],
+        "type": "object"
+      },
+      "CreateDealFromTemplateRequestDto": {
+        "properties": {
+          "pipelineId": {
+            "description": "Pipeline of the new deal",
+            "minimum": 1,
+            "type": "number"
+          },
+          "stageId": {
+            "description": "Stage of the new deal; must belong to the pipeline",
+            "minimum": 1,
+            "type": "number"
+          },
+          "title": {
+            "description": "Title of the new deal; the template title when empty",
+            "maxLength": 255,
+            "type": "string"
+          }
+        },
+        "required": [
+          "pipelineId",
+          "stageId"
         ],
         "type": "object"
       },
@@ -2405,7 +2477,8 @@
               "shift_plan",
               "invoice",
               "offer",
-              "calendar_event"
+              "calendar_event",
+              "portfolio"
             ],
             "type": "string"
           },
@@ -3220,15 +3293,22 @@
       "CreatePortfolioDTO": {
         "properties": {
           "address": {
-            "type": "object"
+            "$ref": "#/components/schemas/CreateAddressDto"
+          },
+          "addressee": {
+            "description": "Line printed above the street, e.g. \"z. Hd. Familie Meier\".",
+            "maxLength": 256,
+            "type": "string"
           },
           "assigneeIds": {
+            "description": "Assigned user ids; the creator when empty",
             "items": {
               "type": "number"
             },
             "type": "array"
           },
           "clientType": {
+            "description": "Set from the route; ignored in the body",
             "enum": [
               "NONE",
               "COMPANY",
@@ -3237,30 +3317,38 @@
             "type": "string"
           },
           "companyId": {
+            "description": "Set from the route; ignored in the body",
             "type": "number"
           },
           "contactId": {
+            "description": "Set from the route; ignored in the body",
             "type": "number"
           },
-          "currency": {
-            "type": "string"
+          "isPostal": {
+            "description": "Post for the owner goes to this address. Setting it clears the previous postal address of the same owner.",
+            "type": "boolean"
           },
-          "description": {
-            "type": "string"
-          },
-          "endDate": {
-            "format": "date-time",
+          "kind": {
+            "description": "What kind of address this is. Defaults to SITE.",
+            "enum": [
+              "BUSINESS",
+              "PRIVATE",
+              "BRANCH",
+              "SITE",
+              "DELIVERY",
+              "BILLING",
+              "OTHER"
+            ],
             "type": "string"
           },
           "name": {
+            "description": "Name of the address or object",
             "type": "string"
           },
-          "startDate": {
-            "format": "date-time",
+          "notes": {
+            "description": "Free notes on this address.",
+            "maxLength": 4000,
             "type": "string"
-          },
-          "value": {
-            "type": "number"
           }
         },
         "required": [
@@ -4344,7 +4432,9 @@
                 "work_time.create",
                 "work_time.update",
                 "work_time.delete",
-                "import.completed"
+                "import.completed",
+                "contact.merged",
+                "company.merged"
               ],
               "type": "string"
             },
@@ -4409,6 +4499,650 @@
         ],
         "type": "object"
       },
+      "CrmDuplicateCandidate": {
+        "properties": {
+          "reasons": {
+            "items": {
+              "enum": [
+                "SAME_EMAIL",
+                "SAME_PHONE",
+                "SIMILAR_NAME",
+                "SAME_DOMAIN",
+                "SAME_TAX_ID",
+                "SAME_ADDRESS",
+                "SAME_COMPANY"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "record": {
+            "$ref": "#/components/schemas/CrmDuplicateRecordSummary"
+          },
+          "score": {
+            "description": "0 to 1",
+            "type": "number"
+          }
+        },
+        "required": [
+          "record",
+          "score",
+          "reasons"
+        ],
+        "type": "object"
+      },
+      "CrmDuplicateCheckDto": {
+        "properties": {
+          "address": {
+            "additionalProperties": true,
+            "description": "Address as stored ({ street, streetNumber, zip, city, country })",
+            "type": "object"
+          },
+          "email": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "excludeId": {
+            "description": "The record being edited; never its own duplicate",
+            "minimum": 1,
+            "type": "number"
+          },
+          "firstName": {
+            "description": "Contact first name",
+            "maxLength": 255,
+            "type": "string"
+          },
+          "lastName": {
+            "description": "Contact last name",
+            "maxLength": 255,
+            "type": "string"
+          },
+          "name": {
+            "description": "Company name",
+            "maxLength": 255,
+            "type": "string"
+          },
+          "phone": {
+            "additionalProperties": true,
+            "description": "Phone as stored ({ number, areaCode, country }) or a plain number",
+            "type": "object"
+          },
+          "taxNumber": {
+            "description": "Company tax number",
+            "maxLength": 64,
+            "type": "string"
+          },
+          "vatId": {
+            "description": "Company VAT id",
+            "maxLength": 64,
+            "type": "string"
+          },
+          "website": {
+            "description": "Company website",
+            "maxLength": 255,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CrmDuplicatePairItem": {
+        "properties": {
+          "foundAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "number"
+          },
+          "kind": {
+            "enum": [
+              "contact",
+              "company"
+            ],
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "enum": [
+                "SAME_EMAIL",
+                "SAME_PHONE",
+                "SIMILAR_NAME",
+                "SAME_DOMAIN",
+                "SAME_TAX_ID",
+                "SAME_ADDRESS",
+                "SAME_COMPANY"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "records": {
+            "description": "The two records, lower id first",
+            "items": {
+              "$ref": "#/components/schemas/CrmDuplicateRecordSummary"
+            },
+            "type": "array"
+          },
+          "score": {
+            "description": "0 to 1",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "score",
+          "reasons",
+          "foundAt",
+          "records"
+        ],
+        "type": "object"
+      },
+      "CrmDuplicatePairList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CrmDuplicatePairItem"
+            },
+            "type": "array"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object"
+      },
+      "CrmDuplicateRecordSummary": {
+        "properties": {
+          "city": {
+            "nullable": true,
+            "type": "string"
+          },
+          "companyName": {
+            "description": "A contact's first company",
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "email": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "type": "number"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "number": {
+            "nullable": true,
+            "type": "string"
+          },
+          "phone": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "number",
+          "email",
+          "phone",
+          "city",
+          "companyName",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "CrmExportAddressFiltersDto": {
+        "properties": {
+          "companyIds": {
+            "description": "Contacts only: linked to one of these companies",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 1000,
+            "type": "array"
+          },
+          "companyStatuses": {
+            "description": "Contacts only: a linked company in these states",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "companyTagIds": {
+            "description": "Contacts only: a linked company with one of these tags",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 1000,
+            "type": "array"
+          },
+          "companyTagMode": {
+            "enum": [
+              "include",
+              "exclude"
+            ],
+            "type": "string"
+          },
+          "companyTypes": {
+            "description": "Contacts only: a linked company of these types",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "hasEmail": {
+            "description": "Has (true) or lacks (false) an e-mail address",
+            "type": "boolean"
+          },
+          "hasPostalAddress": {
+            "description": "Has (true) or lacks (false) a postable address under the address rule",
+            "type": "boolean"
+          },
+          "noPostalMail": {
+            "description": "Only records with (true) or without (false) the \"no post\" marker",
+            "type": "boolean"
+          },
+          "portfolioKinds": {
+            "description": "Has a readable address of one of these kinds",
+            "items": {
+              "enum": [
+                "BUSINESS",
+                "PRIVATE",
+                "BRANCH",
+                "SITE",
+                "DELIVERY",
+                "BILLING",
+                "OTHER"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "postcodeFrom": {
+            "description": "Lowest postcode of the own address, compared as text",
+            "example": "80000",
+            "maxLength": 16,
+            "type": "string"
+          },
+          "postcodeTo": {
+            "description": "Highest postcode of the own address, compared as text",
+            "example": "89999",
+            "maxLength": 16,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CrmExportColumnDto": {
+        "properties": {
+          "header": {
+            "description": "Own column header; the translated field label when empty",
+            "example": "Ort",
+            "maxLength": 128,
+            "nullable": true,
+            "type": "string"
+          },
+          "key": {
+            "description": "Field key, e.g. lastName, postalStreet, letterSalutation or address2City",
+            "example": "postalCity",
+            "maxLength": 64,
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "type": "object"
+      },
+      "CrmExportLayoutDto": {
+        "properties": {
+          "addressRule": {
+            "$ref": "#/components/schemas/CrmPostalRuleDto"
+          },
+          "columns": {
+            "description": "Columns in file order; replaces selectedFields when given",
+            "items": {
+              "$ref": "#/components/schemas/CrmExportColumnDto"
+            },
+            "type": "array"
+          },
+          "extraAddressGroups": {
+            "description": "Numbered address column groups after the first address",
+            "maximum": 10,
+            "minimum": 0,
+            "type": "number"
+          },
+          "includeNoPostalMail": {
+            "description": "Keep records marked \"no post\" in a postal export; they are left out by default",
+            "type": "boolean"
+          },
+          "rowShape": {
+            "default": "ONE_PER_RECORD",
+            "enum": [
+              "ONE_PER_RECORD",
+              "ONE_PER_CONTACT_AND_COMPANY",
+              "ONE_PER_ADDRESS"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CrmMergeBlocker": {
+        "properties": {
+          "reason": {
+            "enum": [
+              "ALREADY_MERGED",
+              "ACCOUNTING_CONFLICT",
+              "CUSTOMER_ORGANIZATION"
+            ],
+            "type": "string"
+          },
+          "recordIds": {
+            "description": "The records the reason is about",
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "reason",
+          "recordIds"
+        ],
+        "type": "object"
+      },
+      "CrmMergeDto": {
+        "properties": {
+          "fieldChoices": {
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "survivor"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "description": "Per field, whose value the survivor keeps: \"survivor\" or a loser id. Fields left out follow the defaults.",
+            "example": {
+              "email": 15,
+              "phone": "survivor"
+            },
+            "type": "object"
+          },
+          "loserIds": {
+            "description": "The records merged into the survivor, 1 to 10",
+            "example": [
+              15
+            ],
+            "items": {
+              "minimum": 1,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "survivorId": {
+            "description": "The record that stays",
+            "example": 12,
+            "minimum": 1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "survivorId",
+          "loserIds"
+        ],
+        "type": "object"
+      },
+      "CrmMergeField": {
+        "properties": {
+          "differs": {
+            "description": "Whether the records hold different values",
+            "type": "boolean"
+          },
+          "field": {
+            "example": "email",
+            "type": "string"
+          },
+          "rule": {
+            "description": "survivor · fill · oldest · number · email · address · concat",
+            "type": "string"
+          },
+          "sourceId": {
+            "description": "The record whose value the survivor ends up with",
+            "type": "number"
+          },
+          "values": {
+            "items": {
+              "$ref": "#/components/schemas/CrmMergeFieldValue"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "field",
+          "rule",
+          "sourceId",
+          "differs",
+          "values"
+        ],
+        "type": "object"
+      },
+      "CrmMergeFieldValue": {
+        "properties": {
+          "recordId": {
+            "type": "number"
+          },
+          "value": {
+            "additionalProperties": true,
+            "description": "The record's value, as stored",
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "recordId",
+          "value"
+        ],
+        "type": "object"
+      },
+      "CrmMergeRecordSummary": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "number"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "number": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "name",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "CrmMergeResult": {
+        "properties": {
+          "blockers": {
+            "items": {
+              "$ref": "#/components/schemas/CrmMergeBlocker"
+            },
+            "type": "array"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/CrmMergeField"
+            },
+            "type": "array"
+          },
+          "kept": {
+            "description": "Issued documents and other rows that stay on the tombstone",
+            "items": {
+              "$ref": "#/components/schemas/CrmMergeTableCount"
+            },
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "contact",
+              "company"
+            ],
+            "type": "string"
+          },
+          "loserIds": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "merged": {
+            "description": "false for a preview: nothing was written",
+            "type": "boolean"
+          },
+          "moved": {
+            "description": "Rows that move to the survivor",
+            "items": {
+              "$ref": "#/components/schemas/CrmMergeTableCount"
+            },
+            "type": "array"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/CrmMergeRecordSummary"
+            },
+            "type": "array"
+          },
+          "survivorId": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "survivorId",
+          "loserIds",
+          "merged",
+          "blockers",
+          "moved",
+          "kept",
+          "fields",
+          "records"
+        ],
+        "type": "object"
+      },
+      "CrmMergeTableCount": {
+        "properties": {
+          "column": {
+            "example": "contact_id",
+            "type": "string"
+          },
+          "count": {
+            "example": 3,
+            "type": "number"
+          },
+          "group": {
+            "description": "What the rows are, for the summary line",
+            "example": "DEALS",
+            "type": "string"
+          },
+          "table": {
+            "example": "nx_deal_contacts",
+            "type": "string"
+          }
+        },
+        "required": [
+          "table",
+          "column",
+          "group",
+          "count"
+        ],
+        "type": "object"
+      },
+      "CrmPostalRuleDto": {
+        "properties": {
+          "preset": {
+            "description": "Which address a letter goes to; PERSON_FIRST when empty",
+            "enum": [
+              "OWN_ADDRESS_ONLY",
+              "PERSON_FIRST",
+              "COMPANY_FIRST",
+              "PRIVATE_ONLY",
+              "CUSTOM"
+            ],
+            "type": "string"
+          },
+          "steps": {
+            "description": "The ordered steps of a CUSTOM rule",
+            "items": {
+              "$ref": "#/components/schemas/CrmPostalRuleStepDto"
+            },
+            "maxItems": 12,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "CrmPostalRuleStepDto": {
+        "properties": {
+          "kind": {
+            "description": "Only for the *_OF_KIND steps",
+            "enum": [
+              "BUSINESS",
+              "PRIVATE",
+              "BRANCH",
+              "SITE",
+              "DELIVERY",
+              "BILLING",
+              "OTHER"
+            ],
+            "type": "string"
+          },
+          "step": {
+            "enum": [
+              "OWN_POSTAL_PORTFOLIO",
+              "OWN_PORTFOLIO_OF_KIND",
+              "OWN_ADDRESS",
+              "COMPANY_POSTAL_PORTFOLIO",
+              "COMPANY_PORTFOLIO_OF_KIND",
+              "COMPANY_ADDRESS"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "step"
+        ],
+        "type": "object"
+      },
       "CrmRecordRefDto": {
         "properties": {
           "id": {
@@ -4469,6 +5203,31 @@
           "id",
           "position"
         ],
+        "type": "object"
+      },
+      "DealTemplatePartsDto": {
+        "properties": {
+          "description": {
+            "description": "Keep the description",
+            "type": "boolean"
+          },
+          "lines": {
+            "description": "Keep lines, deal value and budget",
+            "type": "boolean"
+          },
+          "pipeline": {
+            "description": "Keep pipeline and stage",
+            "type": "boolean"
+          },
+          "priority": {
+            "description": "Keep priority and probability",
+            "type": "boolean"
+          },
+          "tags": {
+            "description": "Keep tags",
+            "type": "boolean"
+          }
+        },
         "type": "object"
       },
       "DeleteAssetServicesDto": {
@@ -5216,6 +5975,180 @@
         },
         "type": "object"
       },
+      "DuplicateDealRequestDto": {
+        "properties": {
+          "title": {
+            "description": "Title of the copy; the original title when empty",
+            "maxLength": 255,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "EInvoiceAttachmentChoiceDto": {
+        "properties": {
+          "description": {
+            "description": "BT-123, shown to the recipient next to the file",
+            "maxLength": 255,
+            "nullable": true,
+            "type": "string"
+          },
+          "driveFileId": {
+            "description": "Drive file to embed",
+            "example": 812,
+            "minimum": 1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "driveFileId"
+        ],
+        "type": "object"
+      },
+      "EInvoiceAttachmentDto": {
+        "properties": {
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "driveFileId": {
+            "type": "number"
+          },
+          "driveId": {
+            "type": "number"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "folderId": {
+            "nullable": true,
+            "type": "number"
+          },
+          "id": {
+            "type": "number"
+          },
+          "isTrashed": {
+            "type": "boolean"
+          },
+          "issues": {
+            "items": {
+              "enum": [
+                "TYPE_NOT_ALLOWED",
+                "FILE_TOO_LARGE",
+                "FILE_EMPTY",
+                "DUPLICATE_NAME",
+                "FILE_MISSING"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "mimeCode": {
+            "description": "The MIME code it is embedded as; null when it cannot be embedded",
+            "nullable": true,
+            "type": "string"
+          },
+          "mimeType": {
+            "nullable": true,
+            "type": "string"
+          },
+          "position": {
+            "type": "number"
+          },
+          "reference": {
+            "description": "BT-122",
+            "example": "ANLAGE-1",
+            "type": "string"
+          },
+          "size": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "driveFileId",
+          "position",
+          "reference",
+          "description",
+          "filename",
+          "mimeType",
+          "mimeCode",
+          "size",
+          "folderId",
+          "driveId",
+          "isTrashed",
+          "issues"
+        ],
+        "type": "object"
+      },
+      "EInvoiceAttachmentLimitsDto": {
+        "properties": {
+          "maxCount": {
+            "type": "number"
+          },
+          "maxFileBytes": {
+            "type": "number"
+          },
+          "maxTotalBytes": {
+            "type": "number"
+          },
+          "mimeTypes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "maxCount",
+          "maxFileBytes",
+          "maxTotalBytes",
+          "mimeTypes"
+        ],
+        "type": "object"
+      },
+      "EInvoiceAttachmentListDto": {
+        "properties": {
+          "editable": {
+            "description": "False once the invoice is issued: the list is then what its e-invoice carries",
+            "type": "boolean"
+          },
+          "invoiceId": {
+            "type": "number"
+          },
+          "issues": {
+            "items": {
+              "enum": [
+                "TOO_MANY",
+                "TOTAL_TOO_LARGE"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EInvoiceAttachmentDto"
+            },
+            "type": "array"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/EInvoiceAttachmentLimitsDto"
+          },
+          "totalBytes": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "invoiceId",
+          "editable",
+          "items",
+          "issues",
+          "totalBytes",
+          "limits"
+        ],
+        "type": "object"
+      },
       "EditMessageDto": {
         "properties": {
           "content": {
@@ -5459,6 +6392,9 @@
             },
             "type": "array"
           },
+          "addressFilters": {
+            "$ref": "#/components/schemas/CrmExportAddressFiltersDto"
+          },
           "amountMax": {
             "nullable": true,
             "type": "number"
@@ -5550,7 +6486,8 @@
               "type",
               "status",
               "city",
-              "owner"
+              "owner",
+              "customerStatus"
             ],
             "type": "string"
           },
@@ -5570,8 +6507,18 @@
             "format": "date-time",
             "type": "string"
           },
+          "layout": {
+            "$ref": "#/components/schemas/CrmExportLayoutDto"
+          },
           "leitwegId": {
             "type": "string"
+          },
+          "lifecycleStatusIds": {
+            "description": "Customer status ids (sales pipeline statuses)",
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
           },
           "listId": {
             "minimum": 1,
@@ -5729,7 +6676,10 @@
                 "OTHER",
                 "SUPPLIER",
                 "PARTNER",
-                "SUB_CONTRACTOR"
+                "SUB_CONTRACTOR",
+                "COMPETITOR",
+                "SUBSIDIARY",
+                "PARENT_COMPANY"
               ],
               "type": "string"
             },
@@ -5769,6 +6719,9 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "addressFilters": {
+            "$ref": "#/components/schemas/CrmExportAddressFiltersDto"
           },
           "amountMax": {
             "nullable": true,
@@ -5872,7 +6825,8 @@
               "type",
               "status",
               "city",
-              "owner"
+              "owner",
+              "customerStatus"
             ],
             "type": "string"
           },
@@ -5891,6 +6845,16 @@
           },
           "lastName": {
             "type": "string"
+          },
+          "layout": {
+            "$ref": "#/components/schemas/CrmExportLayoutDto"
+          },
+          "lifecycleStatusIds": {
+            "description": "Customer status ids (sales pipeline statuses)",
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
           },
           "listId": {
             "minimum": 1,
@@ -6043,7 +7007,13 @@
                 "CUSTOMER",
                 "PRIVATE_CUSTOMER",
                 "CONTACT_PERSON",
-                "OTHER"
+                "OTHER",
+                "DECISION_MAKER",
+                "INVOICE_RECIPIENT",
+                "MANAGING_DIRECTOR",
+                "FORMER_EMPLOYEE",
+                "CONSULTANT",
+                "INTERNAL"
               ],
               "type": "string"
             },
@@ -6095,6 +7065,15 @@
               ],
               "type": "string"
             },
+            "type": "array"
+          },
+          "lifecycleStatusIds": {
+            "description": "Customer status ids (sales pipeline statuses) of contacts and companies",
+            "items": {
+              "minimum": 1,
+              "type": "number"
+            },
+            "maxItems": 50,
             "type": "array"
           },
           "listId": {
@@ -6158,6 +7137,146 @@
               "type": "string"
             },
             "maxItems": 20,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "ExportPortfoliosDto": {
+        "properties": {
+          "assignedUserIds": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 200,
+            "type": "array"
+          },
+          "city": {
+            "example": "Lindau",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "columns": {
+            "description": "Columns in file order with own headers; replaces selectedFields",
+            "items": {
+              "$ref": "#/components/schemas/CrmExportColumnDto"
+            },
+            "type": "array"
+          },
+          "countries": {
+            "description": "ISO 3166-1 alpha-2 codes",
+            "example": [
+              "DE",
+              "AT"
+            ],
+            "items": {
+              "maxLength": 2,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
+          "driveId": {
+            "description": "Target drive; the caller's own drive when empty",
+            "type": "number"
+          },
+          "folderId": {
+            "description": "Target folder within the drive",
+            "type": "number"
+          },
+          "isPostal": {
+            "description": "Only postal (true) or only other (false) addresses",
+            "type": "boolean"
+          },
+          "kindMode": {
+            "enum": [
+              "include",
+              "exclude"
+            ],
+            "type": "string"
+          },
+          "kinds": {
+            "items": {
+              "enum": [
+                "BUSINESS",
+                "PRIVATE",
+                "BRANCH",
+                "SITE",
+                "DELIVERY",
+                "BILLING",
+                "OTHER"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ownerIds": {
+            "description": "Only addresses of these owners; needs ownerType",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 1000,
+            "type": "array"
+          },
+          "ownerStatusMode": {
+            "enum": [
+              "include",
+              "exclude"
+            ],
+            "type": "string"
+          },
+          "ownerStatuses": {
+            "description": "The owner is in one of these states",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
+          "ownerTagIds": {
+            "description": "The owner carries one of these tags",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 200,
+            "type": "array"
+          },
+          "ownerTagMode": {
+            "enum": [
+              "include",
+              "exclude"
+            ],
+            "type": "string"
+          },
+          "ownerType": {
+            "description": "Only addresses of contacts or of companies",
+            "enum": [
+              "contact",
+              "company"
+            ],
+            "type": "string"
+          },
+          "postcodeFrom": {
+            "example": "80000",
+            "maxLength": 16,
+            "type": "string"
+          },
+          "postcodeTo": {
+            "example": "89999",
+            "maxLength": 16,
+            "type": "string"
+          },
+          "search": {
+            "description": "Name, addressee, street or city contains this, any case",
+            "example": "Seestraße",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "selectedFields": {
+            "description": "Field keys in table order; all fields when empty",
+            "items": {
+              "type": "string"
+            },
             "type": "array"
           }
         },
@@ -8633,7 +9752,8 @@
               "type",
               "status",
               "city",
-              "owner"
+              "owner",
+              "customerStatus"
             ],
             "type": "string"
           },
@@ -8655,6 +9775,13 @@
           },
           "leitwegId": {
             "type": "string"
+          },
+          "lifecycleStatusIds": {
+            "description": "Customer status ids (sales pipeline statuses)",
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
           },
           "listId": {
             "minimum": 1,
@@ -8785,7 +9912,10 @@
                 "OTHER",
                 "SUPPLIER",
                 "PARTNER",
-                "SUB_CONTRACTOR"
+                "SUB_CONTRACTOR",
+                "COMPETITOR",
+                "SUBSIDIARY",
+                "PARENT_COMPANY"
               ],
               "type": "string"
             },
@@ -8909,7 +10039,8 @@
               "type",
               "status",
               "city",
-              "owner"
+              "owner",
+              "customerStatus"
             ],
             "type": "string"
           },
@@ -8928,6 +10059,13 @@
           },
           "lastName": {
             "type": "string"
+          },
+          "lifecycleStatusIds": {
+            "description": "Customer status ids (sales pipeline statuses)",
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
           },
           "listId": {
             "minimum": 1,
@@ -9053,7 +10191,13 @@
                 "CUSTOMER",
                 "PRIVATE_CUSTOMER",
                 "CONTACT_PERSON",
-                "OTHER"
+                "OTHER",
+                "DECISION_MAKER",
+                "INVOICE_RECIPIENT",
+                "MANAGING_DIRECTOR",
+                "FORMER_EMPLOYEE",
+                "CONSULTANT",
+                "INTERNAL"
               ],
               "type": "string"
             },
@@ -9097,6 +10241,15 @@
               ],
               "type": "string"
             },
+            "type": "array"
+          },
+          "lifecycleStatusIds": {
+            "description": "Customer status ids (sales pipeline statuses) of contacts and companies",
+            "items": {
+              "minimum": 1,
+              "type": "number"
+            },
+            "maxItems": 50,
             "type": "array"
           },
           "listId": {
@@ -9164,6 +10317,135 @@
             },
             "maxItems": 20,
             "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "QueryOrgPortfoliosDto": {
+        "properties": {
+          "assignedUserIds": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 200,
+            "type": "array"
+          },
+          "city": {
+            "example": "Lindau",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "countries": {
+            "description": "ISO 3166-1 alpha-2 codes",
+            "example": [
+              "DE",
+              "AT"
+            ],
+            "items": {
+              "maxLength": 2,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
+          "isPostal": {
+            "description": "Only postal (true) or only other (false) addresses",
+            "type": "boolean"
+          },
+          "kindMode": {
+            "enum": [
+              "include",
+              "exclude"
+            ],
+            "type": "string"
+          },
+          "kinds": {
+            "items": {
+              "enum": [
+                "BUSINESS",
+                "PRIVATE",
+                "BRANCH",
+                "SITE",
+                "DELIVERY",
+                "BILLING",
+                "OTHER"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ownerIds": {
+            "description": "Only addresses of these owners; needs ownerType",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 1000,
+            "type": "array"
+          },
+          "ownerStatusMode": {
+            "enum": [
+              "include",
+              "exclude"
+            ],
+            "type": "string"
+          },
+          "ownerStatuses": {
+            "description": "The owner is in one of these states",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
+          "ownerTagIds": {
+            "description": "The owner carries one of these tags",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 200,
+            "type": "array"
+          },
+          "ownerTagMode": {
+            "enum": [
+              "include",
+              "exclude"
+            ],
+            "type": "string"
+          },
+          "ownerType": {
+            "description": "Only addresses of contacts or of companies",
+            "enum": [
+              "contact",
+              "company"
+            ],
+            "type": "string"
+          },
+          "postcodeFrom": {
+            "example": "80000",
+            "maxLength": 16,
+            "type": "string"
+          },
+          "postcodeTo": {
+            "example": "89999",
+            "maxLength": 16,
+            "type": "string"
+          },
+          "search": {
+            "description": "Name, addressee, street or city contains this, any case",
+            "example": "Seestraße",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "skip": {
+            "default": 0,
+            "minimum": 0,
+            "type": "number"
+          },
+          "take": {
+            "default": 50,
+            "maximum": 200,
+            "minimum": 1,
+            "type": "number"
           }
         },
         "type": "object"
@@ -9661,6 +10943,19 @@
         ],
         "type": "object"
       },
+      "RenameDealTemplateRequestDto": {
+        "properties": {
+          "name": {
+            "description": "New name of the template",
+            "maxLength": 200,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
       "ReorderStagesRequestDTO": {
         "properties": {
           "stageOrders": {
@@ -9959,6 +11254,33 @@
         ],
         "type": "object"
       },
+      "SaveDealTemplateRequestDto": {
+        "properties": {
+          "dealId": {
+            "description": "The deal the template is taken from",
+            "minimum": 1,
+            "type": "number"
+          },
+          "name": {
+            "description": "Name of the template",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "parts": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DealTemplatePartsDto"
+              }
+            ],
+            "description": "What the template keeps; lines, tags, priority and description by default"
+          }
+        },
+        "required": [
+          "dealId",
+          "name"
+        ],
+        "type": "object"
+      },
       "SaveFormFieldsDto": {
         "properties": {
           "fields": {
@@ -10152,6 +11474,23 @@
             "description": "Client-generated idempotency key to prevent duplicate messages on retry",
             "type": "string"
           },
+          "liveDurationMinutes": {
+            "description": "How long a LIVE_LOCATION message runs, in minutes",
+            "enum": [
+              15,
+              60,
+              480
+            ],
+            "type": "number"
+          },
+          "location": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChatLocationDto"
+              }
+            ],
+            "description": "The position; required for LOCATION and LIVE_LOCATION, whose content the server writes"
+          },
           "mentionedUserIds": {
             "description": "User IDs mentioned in the message",
             "items": {
@@ -10176,7 +11515,9 @@
               "DOCUMENT",
               "DRIVE_FILE",
               "DRIVE_FOLDER",
-              "SYSTEM"
+              "SYSTEM",
+              "LOCATION",
+              "LIVE_LOCATION"
             ],
             "type": "string"
           }
@@ -10247,6 +11588,18 @@
         ],
         "type": "object"
       },
+      "SetArchivedForAllDto": {
+        "properties": {
+          "archived": {
+            "description": "`true` archives the group for every member (read-only), `false` restores it.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "archived"
+        ],
+        "type": "object"
+      },
       "SetChainPositionCorrectionsDTO": {
         "properties": {
           "corrections": {
@@ -10263,6 +11616,21 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "SetEInvoiceAttachmentsDto": {
+        "properties": {
+          "attachments": {
+            "items": {
+              "$ref": "#/components/schemas/EInvoiceAttachmentChoiceDto"
+            },
+            "maxItems": 20,
+            "type": "array"
+          }
+        },
+        "required": [
+          "attachments"
+        ],
         "type": "object"
       },
       "SetSectorMembersDto": {
@@ -11199,6 +12567,12 @@
       },
       "UpdateCompanyDto": {
         "properties": {
+          "acquisitionSource": {
+            "description": "Acquisition source; empty or null clears it",
+            "maxLength": 60,
+            "nullable": true,
+            "type": "string"
+          },
           "address": {
             "$ref": "#/components/schemas/CreateAddressDto"
           },
@@ -11238,8 +12612,20 @@
           "leitwegId": {
             "type": "string"
           },
+          "lifecycleStatusId": {
+            "minimum": 1,
+            "nullable": true,
+            "type": "number"
+          },
+          "lifecycleStatusLocked": {
+            "type": "boolean"
+          },
           "name": {
             "type": "string"
+          },
+          "noPostalMail": {
+            "description": "Keine Post: postal list exports leave this record out unless asked to keep it",
+            "type": "boolean"
           },
           "notes": {
             "type": "string"
@@ -11316,7 +12702,10 @@
               "OTHER",
               "SUPPLIER",
               "PARTNER",
-              "SUB_CONTRACTOR"
+              "SUB_CONTRACTOR",
+              "COMPETITOR",
+              "SUBSIDIARY",
+              "PARENT_COMPANY"
             ],
             "type": "string"
           },
@@ -11331,6 +12720,12 @@
       },
       "UpdateContactDto": {
         "properties": {
+          "acquisitionSource": {
+            "description": "Acquisition source; empty or null clears it",
+            "maxLength": 60,
+            "nullable": true,
+            "type": "string"
+          },
           "address": {
             "$ref": "#/components/schemas/CreateAddressDto"
           },
@@ -11375,6 +12770,18 @@
           },
           "lastName": {
             "type": "string"
+          },
+          "lifecycleStatusId": {
+            "minimum": 1,
+            "nullable": true,
+            "type": "number"
+          },
+          "lifecycleStatusLocked": {
+            "type": "boolean"
+          },
+          "noPostalMail": {
+            "description": "Keine Post: postal list exports leave this record out unless asked to keep it",
+            "type": "boolean"
           },
           "notes": {
             "type": "string"
@@ -11461,7 +12868,13 @@
               "CUSTOMER",
               "PRIVATE_CUSTOMER",
               "CONTACT_PERSON",
-              "OTHER"
+              "OTHER",
+              "DECISION_MAKER",
+              "INVOICE_RECIPIENT",
+              "MANAGING_DIRECTOR",
+              "FORMER_EMPLOYEE",
+              "CONSULTANT",
+              "INTERNAL"
             ],
             "type": "string"
           },
@@ -11978,6 +13391,34 @@
         },
         "type": "object"
       },
+      "UpdateLiveLocationDto": {
+        "properties": {
+          "accuracy": {
+            "description": "Accuracy in metres.",
+            "minimum": 0,
+            "type": "number"
+          },
+          "address": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "lat": {
+            "maximum": 90,
+            "minimum": -90,
+            "type": "number"
+          },
+          "lng": {
+            "maximum": 180,
+            "minimum": -180,
+            "type": "number"
+          }
+        },
+        "required": [
+          "lat",
+          "lng"
+        ],
+        "type": "object"
+      },
       "UpdateMachineDto": {
         "properties": {
           "buyingPrice": {
@@ -12485,7 +13926,12 @@
       "UpdatePortfolioDTO": {
         "properties": {
           "address": {
-            "type": "object"
+            "$ref": "#/components/schemas/CreateAddressDto"
+          },
+          "addressee": {
+            "description": "Line printed above the street, e.g. \"z. Hd. Familie Meier\".",
+            "maxLength": 256,
+            "type": "string"
           },
           "assigneeIds": {
             "items": {
@@ -12493,25 +13939,30 @@
             },
             "type": "array"
           },
-          "currency": {
-            "type": "string"
+          "isPostal": {
+            "description": "Post for the owner goes to this address. Setting it clears the previous postal address of the same owner.",
+            "type": "boolean"
           },
-          "description": {
-            "type": "string"
-          },
-          "endDate": {
-            "format": "date-time",
+          "kind": {
+            "description": "What kind of address this is. Defaults to SITE.",
+            "enum": [
+              "BUSINESS",
+              "PRIVATE",
+              "BRANCH",
+              "SITE",
+              "DELIVERY",
+              "BILLING",
+              "OTHER"
+            ],
             "type": "string"
           },
           "name": {
             "type": "string"
           },
-          "startDate": {
-            "format": "date-time",
+          "notes": {
+            "description": "Free notes on this address.",
+            "maxLength": 4000,
             "type": "string"
-          },
-          "value": {
-            "type": "number"
           }
         },
         "type": "object"
@@ -19556,6 +21007,51 @@
         ]
       }
     },
+    "/api/v1/chat/conversations/{id}/archive-for-all": {
+      "patch": {
+        "operationId": "NxChatController_setArchivedForAll",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetArchivedForAllDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Archive a group for all members, or restore it",
+        "tags": [
+          "Chat"
+        ]
+      }
+    },
     "/api/v1/chat/conversations/{id}/documents": {
       "get": {
         "operationId": "NxChatController_getConversationDocuments",
@@ -19942,6 +21438,41 @@
         ]
       }
     },
+    "/api/v1/chat/conversations/{id}/pins": {
+      "get": {
+        "operationId": "NxChatController_getPinnedMessages",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List the pinned messages of a conversation",
+        "tags": [
+          "Chat"
+        ]
+      }
+    },
     "/api/v1/chat/conversations/{id}/read": {
       "post": {
         "operationId": "NxChatController_markConversationRead",
@@ -20190,6 +21721,154 @@
         ]
       }
     },
+    "/api/v1/chat/messages/{id}/location": {
+      "post": {
+        "operationId": "NxChatController_updateLiveLocation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLiveLocationDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Update a live location",
+        "tags": [
+          "Chat"
+        ]
+      }
+    },
+    "/api/v1/chat/messages/{id}/location/stop": {
+      "post": {
+        "operationId": "NxChatController_stopLiveLocation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Stop sharing a live location",
+        "tags": [
+          "Chat"
+        ]
+      }
+    },
+    "/api/v1/chat/messages/{id}/pin": {
+      "delete": {
+        "operationId": "NxChatController_unpinMessage",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Unpin a message",
+        "tags": [
+          "Chat"
+        ]
+      },
+      "post": {
+        "operationId": "NxChatController_pinMessage",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Pin a message in its conversation",
+        "tags": [
+          "Chat"
+        ]
+      }
+    },
     "/api/v1/chat/unread-counts": {
       "get": {
         "operationId": "NxChatController_getUnreadCounts",
@@ -20333,6 +22012,225 @@
           }
         ],
         "summary": "Archive multiple companies",
+        "tags": [
+          "Companies"
+        ]
+      }
+    },
+    "/api/v1/crm/companies/duplicates/check": {
+      "post": {
+        "operationId": "NxCrmDuplicatesController_checkCompany",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrmDuplicateCheckDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/CrmDuplicateCandidate"
+                      },
+                      "type": "array"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Companies a draft probably duplicates, up to five, with reasons",
+        "tags": [
+          "Companies"
+        ]
+      }
+    },
+    "/api/v1/crm/companies/merge": {
+      "post": {
+        "operationId": "NxCrmMergeController_mergeCompanies",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrmMergeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CrmMergeResult"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "409": {
+            "description": "CRM_MERGE_BLOCKED: already merged, both linked to accounting, or a customer organization points at a company"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Merge duplicate companies into one. Preview first; there is no undo.",
+        "tags": [
+          "Companies"
+        ]
+      }
+    },
+    "/api/v1/crm/companies/merge/preview": {
+      "post": {
+        "operationId": "NxCrmMergeController_previewCompanies",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrmMergeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CrmMergeResult"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Preview merging duplicate companies: what moves, what stays, what blocks. Writes nothing.",
         "tags": [
           "Companies"
         ]
@@ -20515,6 +22413,51 @@
         ]
       }
     },
+    "/api/v1/crm/companies/organization/{orgId}/export/count": {
+      "post": {
+        "operationId": "NxCompaniesController_countCompaniesForExport",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportCompaniesDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Count the companies an export would write",
+        "tags": [
+          "Companies"
+        ]
+      }
+    },
     "/api/v1/crm/companies/organization/{orgId}/export/csv": {
       "post": {
         "operationId": "NxCompaniesController_exportCompaniesToCsv",
@@ -20600,6 +22543,51 @@
           }
         ],
         "summary": "Export companies to PDF",
+        "tags": [
+          "Companies"
+        ]
+      }
+    },
+    "/api/v1/crm/companies/organization/{orgId}/export/xlsx": {
+      "post": {
+        "operationId": "NxCompaniesController_exportCompaniesToXlsx",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportCompaniesDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Export companies to an Excel workbook",
         "tags": [
           "Companies"
         ]
@@ -21441,6 +23429,225 @@
         ]
       }
     },
+    "/api/v1/crm/contacts/duplicates/check": {
+      "post": {
+        "operationId": "NxCrmDuplicatesController_checkContact",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrmDuplicateCheckDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/CrmDuplicateCandidate"
+                      },
+                      "type": "array"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Contacts a draft probably duplicates, up to five, with reasons",
+        "tags": [
+          "Contacts"
+        ]
+      }
+    },
+    "/api/v1/crm/contacts/merge": {
+      "post": {
+        "operationId": "NxCrmMergeController_mergeContacts",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrmMergeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CrmMergeResult"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "409": {
+            "description": "CRM_MERGE_BLOCKED: already merged, both linked to accounting, or a customer organization points at a company"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Merge duplicate contacts into one. Preview first; there is no undo.",
+        "tags": [
+          "Contacts"
+        ]
+      }
+    },
+    "/api/v1/crm/contacts/merge/preview": {
+      "post": {
+        "operationId": "NxCrmMergeController_previewContacts",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrmMergeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CrmMergeResult"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Preview merging duplicate contacts: what moves, what stays, what blocks. Writes nothing.",
+        "tags": [
+          "Contacts"
+        ]
+      }
+    },
     "/api/v1/crm/contacts/organization/{orgId}/contacts": {
       "get": {
         "operationId": "NxContactsController_getContactsByOrg",
@@ -21633,6 +23840,51 @@
         ]
       }
     },
+    "/api/v1/crm/contacts/organization/{orgId}/export/count": {
+      "post": {
+        "operationId": "NxContactsController_countContactsForExport",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportContactsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Count the contacts an export would write",
+        "tags": [
+          "Contacts"
+        ]
+      }
+    },
     "/api/v1/crm/contacts/organization/{orgId}/export/csv": {
       "post": {
         "operationId": "NxContactsController_exportContactsToCsv",
@@ -21718,6 +23970,51 @@
           }
         ],
         "summary": "Export contacts to PDF",
+        "tags": [
+          "Contacts"
+        ]
+      }
+    },
+    "/api/v1/crm/contacts/organization/{orgId}/export/xlsx": {
+      "post": {
+        "operationId": "NxContactsController_exportContactsToXlsx",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportContactsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Export contacts to an Excel workbook",
         "tags": [
           "Contacts"
         ]
@@ -22531,6 +24828,168 @@
         ]
       }
     },
+    "/api/v1/crm/duplicates": {
+      "get": {
+        "operationId": "NxCrmDuplicatesController_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "enum": [
+                "contact",
+                "company"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "reason",
+            "required": false,
+            "schema": {
+              "enum": [
+                "SAME_EMAIL",
+                "SAME_PHONE",
+                "SIMILAR_NAME",
+                "SAME_DOMAIN",
+                "SAME_TAX_ID",
+                "SAME_ADDRESS",
+                "SAME_COMPANY"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only pairs found for the rows of this import",
+            "in": "query",
+            "name": "importJobId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "skip",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "take",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CrmDuplicatePairList"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Open duplicate pairs, highest score first",
+        "tags": [
+          "CRM Duplicates",
+          "Contacts"
+        ]
+      }
+    },
+    "/api/v1/crm/duplicates/{pairId}/dismiss": {
+      "post": {
+        "operationId": "NxCrmDuplicatesController_dismiss",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pairId",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "404": {
+            "description": "CRM_DUPLICATE_NOT_FOUND: no such pair, or the caller cannot read both records"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Mark a pair as not a duplicate, for good",
+        "tags": [
+          "CRM Duplicates",
+          "Contacts"
+        ]
+      }
+    },
     "/api/v1/crm/metadata/enums": {
       "get": {
         "operationId": "NxCrmMetadataController_getEnums",
@@ -22558,6 +25017,96 @@
         "tags": [
           "CRM Metadata",
           "CRM Metadata"
+        ]
+      }
+    },
+    "/api/v1/crm/portfolios/export/{format}": {
+      "post": {
+        "operationId": "NxPortfolioListController_export",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "format",
+            "required": true,
+            "schema": {
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportPortfoliosDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Export addresses and sites to CSV, Excel or PDF",
+        "tags": [
+          "Contacts",
+          "Contacts",
+          "Portfolios"
+        ]
+      }
+    },
+    "/api/v1/crm/portfolios/query": {
+      "post": {
+        "operationId": "NxPortfolioListController_query",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueryOrgPortfoliosDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Query all addresses and sites of the organization with filters",
+        "tags": [
+          "Contacts",
+          "Contacts",
+          "Portfolios"
         ]
       }
     },
@@ -28190,6 +30739,156 @@
           }
         ],
         "summary": "Get invoice dashboard data by ID",
+        "tags": [
+          "Invoices"
+        ]
+      }
+    },
+    "/api/v1/invoicing/invoices/{id}/einvoice-attachments": {
+      "get": {
+        "operationId": "NxInvoiceController_getEInvoiceAttachments",
+        "parameters": [
+          {
+            "description": "Invoice ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/EInvoiceAttachmentListDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List the Drive files embedded into the invoice's ZUGFeRD and XRechnung (EN16931 BG-24), each with what keeps it from being embedded",
+        "tags": [
+          "Invoices"
+        ]
+      },
+      "put": {
+        "operationId": "NxInvoiceController_setEInvoiceAttachments",
+        "parameters": [
+          {
+            "description": "Invoice ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetEInvoiceAttachmentsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/EInvoiceAttachmentListDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Replace the Drive files embedded into a draft invoice's e-invoice, in order; issuing the invoice freezes the list",
         "tags": [
           "Invoices"
         ]
@@ -35124,6 +37823,199 @@
         ]
       }
     },
+    "/api/v1/sales-pipeline/deal-templates": {
+      "get": {
+        "operationId": "NxDealTemplatesController_list",
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List the deal templates of the organisation",
+        "tags": [
+          "Sales Pipeline",
+          "Sales Pipeline",
+          "Deals"
+        ]
+      },
+      "post": {
+        "operationId": "NxDealTemplatesController_save",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDealTemplateRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Save a deal as a template",
+        "tags": [
+          "Sales Pipeline",
+          "Sales Pipeline",
+          "Deals"
+        ]
+      }
+    },
+    "/api/v1/sales-pipeline/deal-templates/{templateId}": {
+      "delete": {
+        "operationId": "NxDealTemplatesController_remove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "templateId",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Delete a deal template",
+        "tags": [
+          "Sales Pipeline",
+          "Sales Pipeline",
+          "Deals"
+        ]
+      },
+      "put": {
+        "operationId": "NxDealTemplatesController_rename",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "templateId",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameDealTemplateRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Rename a deal template",
+        "tags": [
+          "Sales Pipeline",
+          "Sales Pipeline",
+          "Deals"
+        ]
+      }
+    },
+    "/api/v1/sales-pipeline/deal-templates/{templateId}/deals": {
+      "post": {
+        "operationId": "NxDealTemplatesController_createDeal",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "templateId",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDealFromTemplateRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Create a deal from a template",
+        "tags": [
+          "Sales Pipeline",
+          "Sales Pipeline",
+          "Deals"
+        ]
+      }
+    },
     "/api/v1/sales-pipeline/deals": {
       "post": {
         "operationId": "NxDealsController_createDeal",
@@ -35721,6 +38613,52 @@
           }
         ],
         "summary": "Get or create the deal documents folder",
+        "tags": [
+          "Deals"
+        ]
+      }
+    },
+    "/api/v1/sales-pipeline/deals/{dealId}/duplicate": {
+      "post": {
+        "operationId": "NxDealsController_duplicateDeal",
+        "parameters": [
+          {
+            "description": "Deal ID",
+            "in": "path",
+            "name": "dealId",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DuplicateDealRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Copy a deal with its lines, tags and customers into its stage",
         "tags": [
           "Deals"
         ]
@@ -44383,6 +47321,10 @@
     },
     {
       "description": "",
+      "name": "CRM Duplicates"
+    },
+    {
+      "description": "",
       "name": "CRM Metadata"
     },
     {
@@ -44584,6 +47526,10 @@
     {
       "description": "",
       "name": "RecurringSchedule"
+    },
+    {
+      "description": "",
+      "name": "Sales Pipeline"
     },
     {
       "description": "Manage sales tax regulation rules",
