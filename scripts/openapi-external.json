@@ -8432,6 +8432,14 @@
             "description": "The target drive when it moves to another drive; omitted keeps the current drive",
             "type": "number"
           },
+          "onNameConflict": {
+            "description": "When the target already holds an item of this name: FAIL (default) answers 409 with a suggested free name, RENAME gives the item that name",
+            "enum": [
+              "FAIL",
+              "RENAME"
+            ],
+            "type": "string"
+          },
           "parentFolderId": {
             "description": "The target folder; null or omitted moves it to the top level of the drive",
             "nullable": true,
@@ -11202,6 +11210,19 @@
           "source",
           "value"
         ],
+        "type": "object"
+      },
+      "RestoreDriveItemBodyDto": {
+        "properties": {
+          "onNameConflict": {
+            "description": "When the target already holds an item of this name: FAIL (default) answers 409 with a suggested free name, RENAME gives the item that name",
+            "enum": [
+              "FAIL",
+              "RENAME"
+            ],
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "SaturdaySurchargeDto": {
@@ -25944,6 +25965,16 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestoreDriveItemBodyDto"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "401": {
             "description": "Unauthorized - Invalid or missing API key/token"
@@ -26250,6 +26281,16 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestoreDriveItemBodyDto"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "401": {
             "description": "Unauthorized - Invalid or missing API key/token"
