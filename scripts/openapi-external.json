@@ -14356,6 +14356,12 @@
           "address": {
             "type": "object"
           },
+          "assignedUserIds": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
           "description": {
             "type": "string"
           },
