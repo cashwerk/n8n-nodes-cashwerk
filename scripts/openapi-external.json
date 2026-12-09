@@ -539,6 +539,14 @@
         ],
         "type": "object"
       },
+      "BookInvoiceDTO": {
+        "properties": {
+          "confirmOverContract": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
       "BulkAssignWorkTimeDTO": {
         "properties": {
           "overtime": {
@@ -1182,10 +1190,25 @@
             "minimum": 0,
             "type": "number"
           },
+          "retentionGuarantee": {
+            "$ref": "#/components/schemas/FinalRetentionGuaranteeDTO"
+          },
+          "retentionMode": {
+            "enum": [
+              "RETAIN",
+              "REPLACED_BY_GUARANTEE",
+              "WAIVED_BY_CONTRACT"
+            ],
+            "type": "string"
+          },
           "retentionPct": {
             "maximum": 100,
             "minimum": 0,
             "type": "number"
+          },
+          "retentionWaiverReason": {
+            "maxLength": 300,
+            "type": "string"
           },
           "role": {
             "enum": [
@@ -2938,6 +2961,10 @@
           "sellingPrice": {
             "type": "number"
           },
+          "stockTracked": {
+            "description": "Kept in stock (\"lagergeführt\"), on by default. Changing it needs STOCK_CORRECT. While the stock system is not active for the organisation, a value other than the stored one (a new machine: true) is refused with 403 STOCK_NOT_AVAILABLE.",
+            "type": "boolean"
+          },
           "supplierId": {
             "type": "number"
           },
@@ -3011,7 +3038,7 @@
             "type": "number"
           },
           "stockTracked": {
-            "description": "Kept in stock (\"lagergeführt\"). Changing it needs STOCK_CORRECT. While the stock system is not active for the organisation, a value other than the stored one (a new material: false) is refused with 403 STOCK_NOT_AVAILABLE; imports leave the stored value as it is.",
+            "description": "Kept in stock (\"lagergeführt\"). Changing it needs STOCK_CORRECT. While the stock system is not active for the organisation, a value other than the stored one (a new material: true) is refused with 403 STOCK_NOT_AVAILABLE; imports leave the stored value as it is.",
             "type": "boolean"
           },
           "supplierId": {
@@ -6149,6 +6176,78 @@
         ],
         "type": "object"
       },
+      "EInvoiceEmbeddedAttachmentDto": {
+        "properties": {
+          "description": {
+            "description": "BT-123",
+            "nullable": true,
+            "type": "string"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "mimeType": {
+            "example": "image/jpeg",
+            "type": "string"
+          },
+          "position": {
+            "description": "1-based position in the issued e-invoice; addresses the download",
+            "type": "number"
+          },
+          "reference": {
+            "description": "BT-122",
+            "example": "ANLAGE-1",
+            "nullable": true,
+            "type": "string"
+          },
+          "size": {
+            "description": "Bytes of the embedded file",
+            "type": "number"
+          }
+        },
+        "required": [
+          "position",
+          "reference",
+          "description",
+          "filename",
+          "mimeType",
+          "size"
+        ],
+        "type": "object"
+      },
+      "EInvoiceEmbeddedAttachmentListDto": {
+        "properties": {
+          "invoiceId": {
+            "type": "number"
+          },
+          "issued": {
+            "description": "False on a draft, whose list is then empty",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EInvoiceEmbeddedAttachmentDto"
+            },
+            "type": "array"
+          },
+          "source": {
+            "description": "The stored file the list was read from; null when the invoice carries no e-invoice",
+            "enum": [
+              "PDF",
+              "XML"
+            ],
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoiceId",
+          "issued",
+          "source",
+          "items"
+        ],
+        "type": "object"
+      },
       "EditMessageDto": {
         "properties": {
           "content": {
@@ -7331,6 +7430,33 @@
         "required": [
           "startDate",
           "endDate"
+        ],
+        "type": "object"
+      },
+      "FinalRetentionGuaranteeDTO": {
+        "properties": {
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "guarantor": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "issuedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "reference": {
+            "maxLength": 100,
+            "type": "string"
+          }
+        },
+        "required": [
+          "guarantor",
+          "reference",
+          "issuedAt",
+          "expiresAt"
         ],
         "type": "object"
       },
@@ -10831,6 +10957,11 @@
             "maxLength": 200,
             "type": "string"
           },
+          "issuedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
           "reference": {
             "maxLength": 100,
             "nullable": true,
@@ -12552,11 +12683,26 @@
       },
       "UpdateChainRetentionDTO": {
         "properties": {
+          "finalRetentionGuarantee": {
+            "$ref": "#/components/schemas/FinalRetentionGuaranteeDTO"
+          },
+          "finalRetentionMode": {
+            "enum": [
+              "RETAIN",
+              "REPLACED_BY_GUARANTEE",
+              "WAIVED_BY_CONTRACT"
+            ],
+            "type": "string"
+          },
           "finalRetentionPct": {
             "maximum": 100,
             "minimum": 0,
             "nullable": true,
             "type": "number"
+          },
+          "finalRetentionWaiverReason": {
+            "maxLength": 300,
+            "type": "string"
           },
           "retentionDueDate": {
             "format": "date-time",
@@ -13499,6 +13645,10 @@
           "sellingPrice": {
             "type": "number"
           },
+          "stockTracked": {
+            "description": "Kept in stock (\"lagergeführt\"), on by default. Changing it needs STOCK_CORRECT. While the stock system is not active for the organisation, a value other than the stored one (a new machine: true) is refused with 403 STOCK_NOT_AVAILABLE.",
+            "type": "boolean"
+          },
           "supplierId": {
             "type": "number"
           },
@@ -13568,7 +13718,7 @@
             "type": "number"
           },
           "stockTracked": {
-            "description": "Kept in stock (\"lagergeführt\"). Changing it needs STOCK_CORRECT. While the stock system is not active for the organisation, a value other than the stored one (a new material: false) is refused with 403 STOCK_NOT_AVAILABLE; imports leave the stored value as it is.",
+            "description": "Kept in stock (\"lagergeführt\"). Changing it needs STOCK_CORRECT. While the stock system is not active for the organisation, a value other than the stored one (a new material: true) is refused with 403 STOCK_NOT_AVAILABLE; imports leave the stored value as it is.",
             "type": "boolean"
           },
           "supplierId": {
@@ -30699,6 +30849,16 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookInvoiceDTO"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "401": {
             "description": "Unauthorized - Invalid or missing API key/token"
@@ -30936,6 +31096,77 @@
           }
         ],
         "summary": "Replace the Drive files embedded into a draft invoice's e-invoice, in order; issuing the invoice freezes the list",
+        "tags": [
+          "Invoices"
+        ]
+      }
+    },
+    "/api/v1/invoicing/invoices/{id}/einvoice-attachments/embedded": {
+      "get": {
+        "operationId": "NxInvoiceController_getEmbeddedEInvoiceAttachments",
+        "parameters": [
+          {
+            "description": "Invoice ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/EInvoiceEmbeddedAttachmentListDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List the files the issued invoice's stored e-invoice actually carries (EN16931 BG-24), read from the e-invoice itself; empty on a draft",
         "tags": [
           "Invoices"
         ]
