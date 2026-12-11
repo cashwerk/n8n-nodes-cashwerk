@@ -5462,6 +5462,23 @@
         ],
         "type": "object"
       },
+      "DirectUploadPartsDto": {
+        "properties": {
+          "partNumbers": {
+            "description": "Part numbers (1-based) to presign",
+            "items": {
+              "minimum": 1,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "partNumbers"
+        ],
+        "type": "object"
+      },
       "DocumentChainDto": {
         "properties": {
           "anchor": {
@@ -7872,6 +7889,10 @@
             "description": "Relative path from folder upload (e.g., \"Devices/macbook/file.png\")",
             "type": "string"
           },
+          "singlePart": {
+            "description": "Send the whole file as one part (at most 5 GiB), for a caller that can make a single PUT only",
+            "type": "boolean"
+          },
           "uploadId": {
             "description": "Client-side upload ID for tracking",
             "type": "string"
@@ -8051,7 +8072,8 @@
           "netGross": {
             "enum": [
               "net",
-              "gross"
+              "gross",
+              "gross_legacy"
             ],
             "type": "string"
           },
@@ -8709,7 +8731,8 @@
           "netGross": {
             "enum": [
               "net",
-              "gross"
+              "gross",
+              "gross_legacy"
             ],
             "type": "string"
           },
@@ -9016,7 +9039,8 @@
           "netGross": {
             "enum": [
               "net",
-              "gross"
+              "gross",
+              "gross_legacy"
             ],
             "type": "string"
           },
@@ -9095,7 +9119,8 @@
           "netGross": {
             "enum": [
               "net",
-              "gross"
+              "gross",
+              "gross_legacy"
             ],
             "type": "string"
           },
@@ -13196,7 +13221,8 @@
           "linesNetGross": {
             "enum": [
               "net",
-              "gross"
+              "gross",
+              "gross_legacy"
             ],
             "type": "string"
           },
@@ -13920,7 +13946,8 @@
           "defaultNetGross": {
             "enum": [
               "net",
-              "gross"
+              "gross",
+              "gross_legacy"
             ],
             "type": "string"
           },
@@ -27496,6 +27523,130 @@
         "summary": "Update share",
         "tags": [
           "Drive Sharing"
+        ]
+      }
+    },
+    "/api/v1/drive/upload/direct/{sessionId}/abort": {
+      "post": {
+        "operationId": "NxDriveController_abortDirectUpload",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Abort direct upload session",
+        "tags": [
+          "Drive"
+        ]
+      }
+    },
+    "/api/v1/drive/upload/direct/{sessionId}/finalize": {
+      "post": {
+        "operationId": "NxDriveController_finalizeDirectUpload",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Finalize direct upload and create file",
+        "tags": [
+          "Drive"
+        ]
+      }
+    },
+    "/api/v1/drive/upload/direct/{sessionId}/parts": {
+      "post": {
+        "operationId": "NxDriveController_getDirectUploadPartUrls",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DirectUploadPartsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Presign part upload URLs of a direct upload",
+        "tags": [
+          "Drive"
         ]
       }
     },
