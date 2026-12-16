@@ -281,6 +281,22 @@
         ],
         "type": "object"
       },
+      "AllocatePaymentDTO": {
+        "properties": {
+          "allocations": {
+            "description": "Every allocation of the payment; an empty list leaves it unallocated",
+            "items": {
+              "$ref": "#/components/schemas/PaymentAllocationInputDTO"
+            },
+            "maxItems": 200,
+            "type": "array"
+          }
+        },
+        "required": [
+          "allocations"
+        ],
+        "type": "object"
+      },
       "ApiResponse": {
         "description": "Standard response envelope wrapping all API responses",
         "properties": {
@@ -511,6 +527,176 @@
           "startTime",
           "endTime",
           "timezone"
+        ],
+        "type": "object"
+      },
+      "BankAccountDto": {
+        "properties": {
+          "bic": {
+            "nullable": true,
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "iban": {
+            "type": "string"
+          },
+          "id": {
+            "type": "number"
+          },
+          "ignoredCount": {
+            "description": "Bookings set aside as not the organisation's",
+            "type": "number"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "lastBalance": {
+            "description": "Closing balance of the last statement read",
+            "nullable": true,
+            "type": "number"
+          },
+          "lastBalanceAt": {
+            "description": "YYYY-MM-DD of that balance",
+            "nullable": true,
+            "type": "string"
+          },
+          "lastImportAt": {
+            "description": "When the last booking was imported",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "matchedCount": {
+            "description": "Bookings that became a payment",
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "newCount": {
+            "description": "Bookings not allocated and not set aside yet",
+            "type": "number"
+          },
+          "provider": {
+            "enum": [
+              "MANUAL",
+              "FILE",
+              "FINAPI",
+              "STRIPE"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "iban",
+          "bic",
+          "currency",
+          "provider",
+          "lastBalance",
+          "lastBalanceAt",
+          "isActive",
+          "newCount",
+          "matchedCount",
+          "ignoredCount",
+          "lastImportAt"
+        ],
+        "type": "object"
+      },
+      "BankTransactionDto": {
+        "properties": {
+          "allocatedAutomatically": {
+            "description": "The matching engine allocated it, not a person",
+            "type": "boolean"
+          },
+          "allocatedTo": {
+            "description": "The numbers of the documents that payment settles, comma separated",
+            "nullable": true,
+            "type": "string"
+          },
+          "amount": {
+            "description": "Signed, money in positive",
+            "type": "number"
+          },
+          "bookingDate": {
+            "description": "YYYY-MM-DD",
+            "type": "string"
+          },
+          "counterpartyIban": {
+            "nullable": true,
+            "type": "string"
+          },
+          "counterpartyName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "id": {
+            "type": "number"
+          },
+          "paymentId": {
+            "description": "The payment the booking became; set while MATCHED",
+            "nullable": true,
+            "type": "number"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "runningBalance": {
+            "description": "The balance after this booking, counted from the last statement balance; null when none is known",
+            "nullable": true,
+            "type": "number"
+          },
+          "state": {
+            "enum": [
+              "NEW",
+              "MATCHED",
+              "IGNORED"
+            ],
+            "type": "string"
+          },
+          "valueDate": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "bookingDate",
+          "valueDate",
+          "amount",
+          "currency",
+          "purpose",
+          "counterpartyName",
+          "counterpartyIban",
+          "state",
+          "paymentId",
+          "allocatedTo",
+          "allocatedAutomatically",
+          "runningBalance"
+        ],
+        "type": "object"
+      },
+      "BankTransactionPageDto": {
+        "properties": {
+          "result": {
+            "items": {
+              "$ref": "#/components/schemas/BankTransactionDto"
+            },
+            "type": "array"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "total",
+          "result"
         ],
         "type": "object"
       },
@@ -1300,6 +1486,8 @@
             "type": "string"
           },
           "maxAdvanceDays": {
+            "maximum": 365,
+            "minimum": 1,
             "type": "number"
           },
           "maxBookingsPerDay": {
@@ -2541,6 +2729,13 @@
       },
       "CreateIncomingPaymentDTO": {
         "properties": {
+          "allocations": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentAllocationInputDTO"
+            },
+            "maxItems": 200,
+            "type": "array"
+          },
           "amount": {
             "minimum": 0.01,
             "type": "number"
@@ -2550,6 +2745,13 @@
           },
           "currencyCode": {
             "default": "EUR",
+            "type": "string"
+          },
+          "direction": {
+            "enum": [
+              "IN",
+              "OUT"
+            ],
             "type": "string"
           },
           "notes": {
@@ -3400,6 +3602,141 @@
           },
           "title": {
             "maxLength": 255,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CreateProjectCostDto": {
+        "properties": {
+          "confirm": {
+            "description": "Confirm it in the same step; needs date and amounts",
+            "type": "boolean"
+          },
+          "costCategoryId": {
+            "description": "Kostenart",
+            "minimum": 1,
+            "nullable": true,
+            "type": "number"
+          },
+          "creditedProjectCostId": {
+            "description": "On a CREDIT: the receipt it credits",
+            "minimum": 1,
+            "nullable": true,
+            "type": "number"
+          },
+          "currency": {
+            "default": "EUR",
+            "enum": [
+              "EUR",
+              "CHF",
+              "USD",
+              "GBP",
+              "PLN",
+              "CZK",
+              "DKK",
+              "SEK",
+              "NOK",
+              "HUF"
+            ],
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "documentDate": {
+            "description": "Invoice date, YYYY-MM-DD",
+            "nullable": true,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          "driveFileId": {
+            "description": "The scan or e-invoice in the Drive",
+            "minimum": 1,
+            "nullable": true,
+            "type": "number"
+          },
+          "dueDate": {
+            "description": "Due date, YYYY-MM-DD",
+            "nullable": true,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          "grossAmount": {
+            "minimum": 0,
+            "nullable": true,
+            "type": "number"
+          },
+          "kind": {
+            "default": "INVOICE",
+            "enum": [
+              "INVOICE",
+              "CREDIT"
+            ],
+            "type": "string"
+          },
+          "netAmount": {
+            "minimum": 0,
+            "nullable": true,
+            "type": "number"
+          },
+          "paidWith": {
+            "enum": [
+              "COMPANY_ACCOUNT",
+              "COMPANY_CARD",
+              "OWN_MONEY",
+              "OPEN"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "projectId": {
+            "description": "The project the cost belongs to; empty is overhead",
+            "minimum": 1,
+            "nullable": true,
+            "type": "number"
+          },
+          "purchaseOrderId": {
+            "description": "The supplier order (Lieferantenbestellung) the receipt bills",
+            "minimum": 1,
+            "nullable": true,
+            "type": "number"
+          },
+          "supplierCompanyId": {
+            "description": "The supplier, a CRM company",
+            "minimum": 1,
+            "nullable": true,
+            "type": "number"
+          },
+          "supplierReference": {
+            "description": "The supplier's invoice number",
+            "maxLength": 120,
+            "nullable": true,
+            "type": "string"
+          },
+          "taxAmount": {
+            "minimum": 0,
+            "nullable": true,
+            "type": "number"
+          },
+          "taxRate": {
+            "description": "The single tax rate in percent; empty when the receipt mixes rates",
+            "maximum": 100,
+            "minimum": 0,
+            "nullable": true,
+            "type": "number"
+          },
+          "taxRegime": {
+            "description": "VAT treatment; every regime but STANDARD carries no input VAT. Default STANDARD",
+            "enum": [
+              "STANDARD",
+              "REVERSE_CHARGE_13B",
+              "INTRA_COMMUNITY",
+              "SMALL_BUSINESS_19",
+              "EXEMPT"
+            ],
+            "nullable": true,
             "type": "string"
           }
         },
@@ -9191,6 +9528,192 @@
         },
         "type": "object"
       },
+      "PaymentAllocationInputDTO": {
+        "properties": {
+          "amount": {
+            "description": "Money allocated to the document (max 2 decimals)",
+            "minimum": 0,
+            "type": "number"
+          },
+          "invoiceId": {
+            "description": "The invoice, credit note or purchase order this part settles; set this or projectCostId",
+            "minimum": 1,
+            "type": "number"
+          },
+          "projectCostId": {
+            "description": "The receipt (Beleg) this part settles; set this or invoiceId",
+            "minimum": 1,
+            "type": "number"
+          },
+          "skontoAmount": {
+            "description": "Skonto the customer kept on this invoice, gross; only on a customer payment to an invoice",
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "amount"
+        ],
+        "type": "object"
+      },
+      "PaymentAllocationViewDto": {
+        "properties": {
+          "allocatedBy": {
+            "description": "USER, SYSTEM, CONNECTOR or MIGRATION",
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "documentNumber": {
+            "description": "Number of the allocated document",
+            "nullable": true,
+            "type": "string"
+          },
+          "documentType": {
+            "description": "Type of the allocated document",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "type": "number"
+          },
+          "invoiceId": {
+            "nullable": true,
+            "type": "number"
+          },
+          "projectCostId": {
+            "nullable": true,
+            "type": "number"
+          },
+          "skontoAmount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "amount",
+          "skontoAmount",
+          "allocatedBy"
+        ],
+        "type": "object"
+      },
+      "PaymentListRowDto": {
+        "properties": {
+          "allocated": {
+            "description": "Money allocated to documents",
+            "type": "number"
+          },
+          "allocationState": {
+            "enum": [
+              "UNALLOCATED",
+              "PARTIALLY_ALLOCATED",
+              "ALLOCATED"
+            ],
+            "type": "string"
+          },
+          "allocations": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentAllocationViewDto"
+            },
+            "type": "array"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "direction": {
+            "enum": [
+              "IN",
+              "OUT"
+            ],
+            "type": "string"
+          },
+          "externalId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "type": "number"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "partyName": {
+            "description": "The customer or supplier of the allocated documents; null while unallocated or when they differ",
+            "nullable": true,
+            "type": "string"
+          },
+          "paymentDate": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "paymentMethod": {
+            "enum": [
+              "BANK_TRANSFER",
+              "CASH",
+              "CREDIT_CARD",
+              "DIRECT_DEBIT",
+              "CHECK",
+              "CREDIT_PURCHASE",
+              "CASH_WITH_ORDER",
+              "OTHER"
+            ],
+            "type": "string"
+          },
+          "paymentReference": {
+            "type": "string"
+          },
+          "skontoAmount": {
+            "type": "number"
+          },
+          "source": {
+            "enum": [
+              "MANUAL",
+              "SEVDESK",
+              "LEXWARE",
+              "DEBTIST",
+              "STRIPE",
+              "BANK",
+              "FILE_IMPORT"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "PENDING",
+              "RECEIVED",
+              "FAILED",
+              "CANCELLED"
+            ],
+            "type": "string"
+          },
+          "unallocated": {
+            "description": "Money not allocated to any document",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "amount",
+          "skontoAmount",
+          "currency",
+          "paymentDate",
+          "status",
+          "paymentMethod",
+          "source",
+          "direction",
+          "paymentReference",
+          "notes",
+          "allocated",
+          "unallocated",
+          "allocationState",
+          "allocations"
+        ],
+        "type": "object"
+      },
       "PaymentOptionsDTO": {
         "properties": {
           "bankAccount": {
@@ -9239,6 +9762,59 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "PaymentSummaryCurrencyDto": {
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "inAmount": {
+            "description": "Received money in, in the period",
+            "type": "number"
+          },
+          "inCount": {
+            "type": "number"
+          },
+          "outAmount": {
+            "description": "Received money out (supplier payments, refunds), in the period",
+            "type": "number"
+          },
+          "outCount": {
+            "type": "number"
+          },
+          "unallocated": {
+            "description": "Money of received payments not allocated to any document, at any date",
+            "type": "number"
+          },
+          "unallocatedCount": {
+            "description": "How many payments hold such money",
+            "type": "number"
+          }
+        },
+        "required": [
+          "currency",
+          "inAmount",
+          "inCount",
+          "outAmount",
+          "outCount",
+          "unallocated",
+          "unallocatedCount"
+        ],
+        "type": "object"
+      },
+      "PaymentSummaryDto": {
+        "properties": {
+          "currencies": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentSummaryCurrencyDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "currencies"
+        ],
         "type": "object"
       },
       "PaymentTermDTO": {
@@ -9601,6 +10177,215 @@
         ],
         "type": "object"
       },
+      "ProjectCostOpenItemDto": {
+        "properties": {
+          "agingBucket": {
+            "enum": [
+              "current",
+              "0-30",
+              "31-60",
+              "61-90",
+              "90+"
+            ],
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "daysOverdue": {
+            "description": "Days past the due date, on the caller's own day; 0 when not due",
+            "type": "number"
+          },
+          "documentDate": {
+            "description": "YYYY-MM-DD",
+            "nullable": true,
+            "type": "string"
+          },
+          "dueDate": {
+            "description": "YYYY-MM-DD",
+            "nullable": true,
+            "type": "string"
+          },
+          "grossAmount": {
+            "type": "number"
+          },
+          "id": {
+            "description": "ID of the receipt",
+            "type": "number"
+          },
+          "openAmount": {
+            "type": "number"
+          },
+          "paidAmount": {
+            "description": "Paid out on it, less money it brought back",
+            "type": "number"
+          },
+          "supplierCompanyId": {
+            "nullable": true,
+            "type": "number"
+          },
+          "supplierName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "supplierReference": {
+            "description": "The supplier's invoice number",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "supplierReference",
+          "supplierCompanyId",
+          "supplierName",
+          "documentDate",
+          "dueDate",
+          "currency",
+          "grossAmount",
+          "paidAmount",
+          "openAmount",
+          "daysOverdue",
+          "agingBucket"
+        ],
+        "type": "object"
+      },
+      "ProjectCostReportDto": {
+        "properties": {
+          "byCategory": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectCostReportRowDto"
+            },
+            "type": "array"
+          },
+          "bySupplier": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectCostReportRowDto"
+            },
+            "type": "array"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "totals": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectCostReportTotalDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "totals",
+          "byCategory",
+          "bySupplier"
+        ],
+        "type": "object"
+      },
+      "ProjectCostReportRowDto": {
+        "properties": {
+          "count": {
+            "description": "How many receipts the row counts",
+            "type": "number"
+          },
+          "currency": {
+            "description": "ISO currency of the receipts in this row",
+            "type": "string"
+          },
+          "gross": {
+            "description": "Gross of the same receipts, a credit negative",
+            "type": "number"
+          },
+          "id": {
+            "description": "Cost category or supplier; null for receipts without one",
+            "nullable": true,
+            "type": "number"
+          },
+          "kind": {
+            "description": "The category kind (MATERIAL, SUBCONTRACT, …); null for a supplier row",
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "net": {
+            "description": "Net of confirmed and booked receipts, a credit negative",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "currency",
+          "net",
+          "gross",
+          "count"
+        ],
+        "type": "object"
+      },
+      "ProjectCostReportTotalDto": {
+        "properties": {
+          "count": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "gross": {
+            "type": "number"
+          },
+          "net": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "currency",
+          "net",
+          "gross",
+          "count"
+        ],
+        "type": "object"
+      },
+      "ProjectCostSummaryDto": {
+        "properties": {
+          "confirmedNet": {
+            "description": "Net of the confirmed receipts dated in the period, credits negative",
+            "type": "number"
+          },
+          "oldestToReviewAt": {
+            "description": "When the oldest draft was captured",
+            "nullable": true,
+            "type": "string"
+          },
+          "openGross": {
+            "description": "Gross still to pay on confirmed supplier invoices",
+            "type": "number"
+          },
+          "overdueGross": {
+            "description": "Of openGross, what is past its due date",
+            "type": "number"
+          },
+          "toReview": {
+            "description": "Drafts still to review",
+            "type": "number"
+          }
+        },
+        "required": [
+          "toReview",
+          "oldestToReviewAt",
+          "openGross",
+          "overdueGross",
+          "confirmedNet"
+        ],
+        "type": "object"
+      },
       "ProjectTagDto": {
         "properties": {
           "color": {
@@ -9679,6 +10464,7 @@
               "REJECTED",
               "CANCELLED",
               "PAID",
+              "PARTIALLY_PAID",
               "INVOICE_CREATED",
               "ARCHIVED",
               "DELIVERED",
@@ -10855,6 +11641,41 @@
         },
         "type": "object"
       },
+      "ReceiptFromFileDto": {
+        "properties": {
+          "driveFileId": {
+            "description": "The Drive file (for example from the receipt upload folder)",
+            "minimum": 1,
+            "type": "number"
+          },
+          "projectId": {
+            "description": "The project the receipt is for, when the file was dropped on one",
+            "minimum": 1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "driveFileId"
+        ],
+        "type": "object"
+      },
+      "ReceiptFromFileResultDto": {
+        "properties": {
+          "created": {
+            "description": "false when the file was already on a receipt",
+            "type": "boolean"
+          },
+          "id": {
+            "description": "ID of the receipt",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "created"
+        ],
+        "type": "object"
+      },
       "ReceiptInboxDto": {
         "properties": {
           "address": {
@@ -10906,7 +11727,9 @@
               "unsupported_type",
               "too_large",
               "inline_image",
-              "storage_error"
+              "storage_error",
+              "malware",
+              "scan_error"
             ],
             "nullable": true,
             "type": "string"
@@ -12557,6 +13380,8 @@
             "type": "string"
           },
           "maxAdvanceDays": {
+            "maximum": 365,
+            "minimum": 1,
             "type": "number"
           },
           "maxBookingsPerDay": {
@@ -12798,7 +13623,13 @@
           "companySize": {
             "type": "string"
           },
+          "datevCreditorNumber": {
+            "nullable": true,
+            "pattern": "^(\\d{5,9})?$",
+            "type": "string"
+          },
           "datevDebtorNumber": {
+            "nullable": true,
             "pattern": "^(\\d{4,9})?$",
             "type": "string"
           },
@@ -13550,6 +14381,49 @@
           "latitude",
           "longitude"
         ],
+        "type": "object"
+      },
+      "UpdateIncomingPaymentDTO": {
+        "properties": {
+          "amount": {
+            "description": "Payment amount in the invoice currency (positive, max 2 decimals)",
+            "minimum": 0.01,
+            "type": "number"
+          },
+          "notes": {
+            "description": "Notes",
+            "maxLength": 4000,
+            "type": "string"
+          },
+          "paymentDate": {
+            "description": "Date of payment (ISO 8601)",
+            "format": "date-time",
+            "type": "string"
+          },
+          "paymentMethod": {
+            "enum": [
+              "BANK_TRANSFER",
+              "CASH",
+              "CREDIT_CARD",
+              "DIRECT_DEBIT",
+              "CHECK",
+              "CREDIT_PURCHASE",
+              "CASH_WITH_ORDER",
+              "OTHER"
+            ],
+            "type": "string"
+          },
+          "paymentReference": {
+            "description": "Payment reference",
+            "maxLength": 255,
+            "type": "string"
+          },
+          "skontoAmount": {
+            "description": "Skonto kept with this payment, gross",
+            "minimum": 0,
+            "type": "number"
+          }
+        },
         "type": "object"
       },
       "UpdateInvoiceDTO": {
@@ -14368,6 +15242,141 @@
           },
           "statusId": {
             "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateProjectCostDto": {
+        "properties": {
+          "confirm": {
+            "description": "Confirm it in the same step; needs date and amounts",
+            "type": "boolean"
+          },
+          "costCategoryId": {
+            "description": "Kostenart",
+            "minimum": 1,
+            "nullable": true,
+            "type": "number"
+          },
+          "creditedProjectCostId": {
+            "description": "On a CREDIT: the receipt it credits",
+            "minimum": 1,
+            "nullable": true,
+            "type": "number"
+          },
+          "currency": {
+            "default": "EUR",
+            "enum": [
+              "EUR",
+              "CHF",
+              "USD",
+              "GBP",
+              "PLN",
+              "CZK",
+              "DKK",
+              "SEK",
+              "NOK",
+              "HUF"
+            ],
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "documentDate": {
+            "description": "Invoice date, YYYY-MM-DD",
+            "nullable": true,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          "driveFileId": {
+            "description": "The scan or e-invoice in the Drive",
+            "minimum": 1,
+            "nullable": true,
+            "type": "number"
+          },
+          "dueDate": {
+            "description": "Due date, YYYY-MM-DD",
+            "nullable": true,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          "grossAmount": {
+            "minimum": 0,
+            "nullable": true,
+            "type": "number"
+          },
+          "kind": {
+            "default": "INVOICE",
+            "enum": [
+              "INVOICE",
+              "CREDIT"
+            ],
+            "type": "string"
+          },
+          "netAmount": {
+            "minimum": 0,
+            "nullable": true,
+            "type": "number"
+          },
+          "paidWith": {
+            "enum": [
+              "COMPANY_ACCOUNT",
+              "COMPANY_CARD",
+              "OWN_MONEY",
+              "OPEN"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "projectId": {
+            "description": "The project the cost belongs to; empty is overhead",
+            "minimum": 1,
+            "nullable": true,
+            "type": "number"
+          },
+          "purchaseOrderId": {
+            "description": "The supplier order (Lieferantenbestellung) the receipt bills",
+            "minimum": 1,
+            "nullable": true,
+            "type": "number"
+          },
+          "supplierCompanyId": {
+            "description": "The supplier, a CRM company",
+            "minimum": 1,
+            "nullable": true,
+            "type": "number"
+          },
+          "supplierReference": {
+            "description": "The supplier's invoice number",
+            "maxLength": 120,
+            "nullable": true,
+            "type": "string"
+          },
+          "taxAmount": {
+            "minimum": 0,
+            "nullable": true,
+            "type": "number"
+          },
+          "taxRate": {
+            "description": "The single tax rate in percent; empty when the receipt mixes rates",
+            "maximum": 100,
+            "minimum": 0,
+            "nullable": true,
+            "type": "number"
+          },
+          "taxRegime": {
+            "description": "VAT treatment; every regime but STANDARD carries no input VAT. Default STANDARD",
+            "enum": [
+              "STANDARD",
+              "REVERSE_CHARGE_13B",
+              "INTRA_COMMUNITY",
+              "SMALL_BUSINESS_19",
+              "EXEMPT"
+            ],
+            "nullable": true,
+            "type": "string"
           }
         },
         "type": "object"
@@ -18929,6 +19938,293 @@
         "summary": "Update an existing unit",
         "tags": [
           "Asset Units"
+        ]
+      }
+    },
+    "/api/v1/banking/accounts": {
+      "get": {
+        "operationId": "NxBankAccountController_list",
+        "parameters": [
+          {
+            "description": "Also list deactivated accounts",
+            "in": "query",
+            "name": "includeInactive",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/BankAccountDto"
+                      },
+                      "type": "array"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "The organisation's bank accounts, active first",
+        "tags": [
+          "-banking",
+          "Banking"
+        ]
+      }
+    },
+    "/api/v1/banking/accounts/{id}": {
+      "get": {
+        "operationId": "NxBankAccountController_byId",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/BankAccountDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "404": {
+            "description": "No such account in this organisation"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "One bank account",
+        "tags": [
+          "-banking",
+          "Banking"
+        ]
+      }
+    },
+    "/api/v1/banking/accounts/{id}/transactions": {
+      "get": {
+        "operationId": "NxBankAccountController_transactions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "skip",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "take",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Searched in purpose and counterparty",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "maxLength": 120,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "enum": [
+                "NEW",
+                "MATCHED",
+                "IGNORED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "YYYY-MM-DD, booking day from",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "YYYY-MM-DD, booking day to",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/BankTransactionPageDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "404": {
+            "description": "No such account in this organisation"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "The account's bookings, newest first, with the running balance; search over purpose and counterparty",
+        "tags": [
+          "-banking",
+          "Banking"
         ]
       }
     },
@@ -33374,6 +34670,391 @@
         ]
       }
     },
+    "/api/v1/invoicing/payments": {
+      "get": {
+        "operationId": "NxIncomingPaymentController_queryPayments",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "enum": [
+                "MANUAL",
+                "SEVDESK",
+                "LEXWARE",
+                "DEBTIST",
+                "STRIPE",
+                "BANK",
+                "FILE_IMPORT"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "direction",
+            "required": false,
+            "schema": {
+              "enum": [
+                "IN",
+                "OUT"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "allocationState",
+            "required": false,
+            "schema": {
+              "enum": [
+                "UNALLOCATED",
+                "PARTIALLY_ALLOCATED",
+                "ALLOCATED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "paymentStatus",
+            "required": false,
+            "schema": {
+              "enum": [
+                "PENDING",
+                "RECEIVED",
+                "FAILED",
+                "CANCELLED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Payment date on or after (ISO 8601)",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Payment date on or before (ISO 8601)",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only payments allocated to this invoice-table document",
+            "in": "query",
+            "name": "invoiceId",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "skip",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "take",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sortBy",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sortType",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ASC",
+                "DESC"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "searchQuery",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "projectIds",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "userIds",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "includeArchived",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "statusFilter",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "typeFilter",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offerTypeFilter",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "withoutProject",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "providerFilter",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dateFrom",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dateTo",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "recipientFilter",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "subjectFilter",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "amountMin",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "amountMax",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "deliveryDateFrom",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "deliveryDateTo",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dueDateFrom",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dueDateTo",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "organizationId",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payments retrieved successfully"
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List payments across all documents, filtered by source, direction and allocation state",
+        "tags": [
+          "Payments"
+        ]
+      },
+      "post": {
+        "operationId": "NxIncomingPaymentController_createUnboundPayment",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateIncomingPaymentDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Payment created successfully"
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "404": {
+            "description": "An allocated document was not found"
+          },
+          "422": {
+            "description": "An allocation does not fit its document, or the allocations exceed the payment"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Record a payment: money in or out, allocated to the documents it settles or left unallocated",
+        "tags": [
+          "Payments"
+        ]
+      }
+    },
     "/api/v1/invoicing/payments/create-for-invoice/{id}": {
       "post": {
         "operationId": "NxIncomingPaymentController_createPayment",
@@ -33768,6 +35449,88 @@
         ]
       }
     },
+    "/api/v1/invoicing/payments/summary": {
+      "get": {
+        "operationId": "NxIncomingPaymentController_summary",
+        "parameters": [
+          {
+            "description": "Payments on or after this instant",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Payments on or before this instant",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PaymentSummaryDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Money in and out of a period and the money not allocated yet, per currency",
+        "tags": [
+          "Payments"
+        ]
+      }
+    },
     "/api/v1/invoicing/payments/{id}": {
       "delete": {
         "operationId": "NxIncomingPaymentController_deletePayment",
@@ -33794,6 +35557,9 @@
           "404": {
             "description": "Payment not found"
           },
+          "409": {
+            "description": "The payment comes from an accounting system or the bank"
+          },
           "429": {
             "description": "Too Many Requests - Rate limit exceeded"
           }
@@ -33804,6 +35570,191 @@
           }
         ],
         "summary": "Delete a payment",
+        "tags": [
+          "Payments"
+        ]
+      },
+      "patch": {
+        "operationId": "NxIncomingPaymentController_updatePayment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateIncomingPaymentDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Payment updated successfully"
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "404": {
+            "description": "Payment not found"
+          },
+          "409": {
+            "description": "The payment comes from an accounting system or the bank"
+          },
+          "422": {
+            "description": "More than is open on the invoice, or a Skonto the terms do not offer"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Correct a manually recorded payment; the amount is checked against the open amount again",
+        "tags": [
+          "Payments"
+        ]
+      }
+    },
+    "/api/v1/invoicing/payments/{paymentId}": {
+      "get": {
+        "operationId": "NxIncomingPaymentController_getPayment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "paymentId",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PaymentListRowDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Payment retrieved successfully"
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "404": {
+            "description": "Payment not found"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "One payment with its allocations",
+        "tags": [
+          "Payments"
+        ]
+      }
+    },
+    "/api/v1/invoicing/payments/{paymentId}/allocations": {
+      "put": {
+        "operationId": "NxIncomingPaymentController_allocatePayment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "paymentId",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AllocatePaymentDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Payment allocated successfully"
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "404": {
+            "description": "Payment or document not found"
+          },
+          "409": {
+            "description": "The payment comes from an accounting system"
+          },
+          "422": {
+            "description": "An allocation does not fit its document, or the allocations exceed the payment"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Replace the allocations of a payment; every document it leaves or reaches is updated",
         "tags": [
           "Payments"
         ]
@@ -34359,6 +36310,16 @@
             }
           },
           {
+            "description": "Only the purchase orders derived from this invoice",
+            "in": "query",
+            "name": "sourceInvoiceId",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
             "description": "Only orders dated on or after this instant (the order date), as for \"ordered this year\"",
             "in": "query",
             "name": "orderedFrom",
@@ -34428,12 +36389,96 @@
         ]
       }
     },
+    "/api/v1/invoicing/purchase-orders/from-invoice/{id}": {
+      "get": {
+        "operationId": "NxPurchaseOrderController_previewFromInvoice",
+        "parameters": [
+          {
+            "description": "The issued invoice",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Preview the purchase order drafts of an issued invoice: one per supplier of its materials, the skipped positions and the drafts already made for its order",
+        "tags": [
+          "PurchaseOrder",
+          "Invoicing",
+          "Purchase orders"
+        ]
+      },
+      "post": {
+        "operationId": "NxPurchaseOrderController_createFromInvoice",
+        "parameters": [
+          {
+            "description": "The issued invoice",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePurchaseDraftsDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Create purchase order drafts from an issued invoice, one per supplier not yet drafted for its order; nothing is sent",
+        "tags": [
+          "PurchaseOrder",
+          "Invoicing",
+          "Purchase orders"
+        ]
+      }
+    },
     "/api/v1/invoicing/purchase-orders/from-order/{id}": {
       "get": {
         "operationId": "NxPurchaseOrderController_previewFromOrder",
         "parameters": [
           {
-            "description": "The accepted order (offer, order form or supplement)",
+            "description": "The accepted order (offer, order form or supplement) or the issued order confirmation",
             "in": "path",
             "name": "id",
             "required": true,
@@ -34469,7 +36514,7 @@
         "operationId": "NxPurchaseOrderController_createFromOrder",
         "parameters": [
           {
-            "description": "The accepted order (offer, order form or supplement)",
+            "description": "The accepted order (offer, order form or supplement) or the issued order confirmation",
             "in": "path",
             "name": "id",
             "required": true,
@@ -38267,6 +40312,901 @@
         ]
       }
     },
+    "/api/v1/receipts": {
+      "get": {
+        "operationId": "NxProjectCostController_query",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "enum": [
+                "DRAFT",
+                "CONFIRMED",
+                "BOOKED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "enum": [
+                "INVOICE",
+                "CREDIT"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "projectId",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Only receipts without a project",
+            "in": "query",
+            "name": "withoutProject",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "supplierCompanyId",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "purchaseOrderId",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "costCategoryId",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Invoice date on or after, YYYY-MM-DD",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Invoice date on or before, YYYY-MM-DD",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "skip",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "take",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sortBy",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sortType",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ASC",
+                "DESC"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "searchQuery",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "projectIds",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "userIds",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "includeArchived",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "statusFilter",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "typeFilter",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offerTypeFilter",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "providerFilter",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dateFrom",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dateTo",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "recipientFilter",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "subjectFilter",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "amountMin",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "amountMax",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "deliveryDateFrom",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "deliveryDateTo",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dueDateFrom",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dueDateTo",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "organizationId",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List receipts (Belege): by state, project, supplier, purchase order and period",
+        "tags": [
+          "-receipts",
+          "Receipts"
+        ]
+      },
+      "post": {
+        "operationId": "NxProjectCostController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProjectCostDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "404": {
+            "description": "A referenced project, supplier, order, cost category or file was not found"
+          },
+          "422": {
+            "description": "Confirmed without date or with amounts that do not agree"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Capture a receipt; it counts as a cost once confirmed",
+        "tags": [
+          "-receipts",
+          "Receipts"
+        ]
+      }
+    },
+    "/api/v1/receipts/from-file": {
+      "post": {
+        "operationId": "NxProjectCostController_fromFile",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptFromFileDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ReceiptFromFileResultDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 201,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "404": {
+            "description": "The file is not in the organisation's Drive"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Draft a receipt from a Drive file; an e-invoice (XRechnung, ZUGFeRD) fills its figures and supplier",
+        "tags": [
+          "-receipts",
+          "Receipts"
+        ]
+      }
+    },
+    "/api/v1/receipts/open-items": {
+      "get": {
+        "operationId": "NxProjectCostController_openItems",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/ProjectCostOpenItemDto"
+                      },
+                      "type": "array"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Supplier invoices still to pay (the supplier side of the OP-Liste), oldest due first",
+        "tags": [
+          "-receipts",
+          "Receipts"
+        ]
+      }
+    },
+    "/api/v1/receipts/report": {
+      "get": {
+        "operationId": "NxProjectCostController_report",
+        "parameters": [
+          {
+            "description": "First invoice date of the period, YYYY-MM-DD",
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last invoice date of the period, YYYY-MM-DD",
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only the receipts of this project",
+            "in": "query",
+            "name": "projectId",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ProjectCostReportDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "The period ends before it starts"
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Costs of a period per cost category and per supplier, per currency; confirmed receipts only, a credit negative",
+        "tags": [
+          "-receipts",
+          "Receipts"
+        ]
+      }
+    },
+    "/api/v1/receipts/summary": {
+      "get": {
+        "operationId": "NxProjectCostController_summary",
+        "parameters": [
+          {
+            "description": "Only the receipts of this project",
+            "in": "query",
+            "name": "projectId",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Confirmed net counts from this invoice date, YYYY-MM-DD",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Confirmed net counts up to this invoice date, YYYY-MM-DD",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ProjectCostSummaryDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Receipts to review, open to pay (overdue part) and the confirmed net of a period",
+        "tags": [
+          "-receipts",
+          "Receipts"
+        ]
+      }
+    },
+    "/api/v1/receipts/{id}": {
+      "delete": {
+        "operationId": "NxProjectCostController_remove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "409": {
+            "description": "Payments are allocated to it, or it is booked"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Delete a receipt that has no payments and is not booked",
+        "tags": [
+          "-receipts",
+          "Receipts"
+        ]
+      },
+      "get": {
+        "operationId": "NxProjectCostController_byId",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "404": {
+            "description": "Receipt not found"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "One receipt with what was paid on it",
+        "tags": [
+          "-receipts",
+          "Receipts"
+        ]
+      },
+      "patch": {
+        "operationId": "NxProjectCostController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProjectCostDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "409": {
+            "description": "The receipt is booked"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Correct a receipt; a confirmed one is checked again, a booked one is refused",
+        "tags": [
+          "-receipts",
+          "Receipts"
+        ]
+      }
+    },
+    "/api/v1/receipts/{id}/confirm": {
+      "post": {
+        "operationId": "NxProjectCostController_confirm",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Confirm a reviewed receipt: from now on it is a cost",
+        "tags": [
+          "-receipts",
+          "Receipts"
+        ]
+      }
+    },
+    "/api/v1/receipts/{id}/reopen": {
+      "post": {
+        "operationId": "NxProjectCostController_reopen",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Take a confirmed receipt back to review; it no longer counts",
+        "tags": [
+          "-receipts",
+          "Receipts"
+        ]
+      }
+    },
     "/api/v1/sales-pipeline/deal-templates": {
       "get": {
         "operationId": "NxDealTemplatesController_list",
@@ -41674,6 +44614,15 @@
             "schema": {
               "minimum": 1,
               "type": "number"
+            }
+          },
+          {
+            "description": "Comma-separated board ids: only tasks on these boards",
+            "in": "query",
+            "name": "boardIds",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           },
           {
@@ -46341,6 +49290,15 @@
             "schema": {
               "type": "number"
             }
+          },
+          {
+            "description": "Totals, aging and breakdowns only, without the entries",
+            "in": "query",
+            "name": "summary",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -47700,6 +50658,14 @@
   ],
   "tags": [
     {
+      "description": "",
+      "name": "-banking"
+    },
+    {
+      "description": "",
+      "name": "-receipts"
+    },
+    {
       "description": "API key info and usage analytics",
       "name": "API Platform"
     },
@@ -47738,6 +50704,10 @@
     {
       "description": "",
       "name": "AssetCatalog"
+    },
+    {
+      "description": "",
+      "name": "Banking"
     },
     {
       "description": "",
@@ -47962,6 +50932,10 @@
     {
       "description": "",
       "name": "PurchaseOrder"
+    },
+    {
+      "description": "",
+      "name": "Receipts"
     },
     {
       "description": "",
