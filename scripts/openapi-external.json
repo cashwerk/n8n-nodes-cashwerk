@@ -733,6 +733,183 @@
         },
         "type": "object"
       },
+      "BrandRoleOverridesDto": {
+        "properties": {
+          "accent": {
+            "maximum": 5,
+            "minimum": 0,
+            "type": "number"
+          },
+          "dark": {
+            "maximum": 5,
+            "minimum": 0,
+            "type": "number"
+          },
+          "light": {
+            "maximum": 5,
+            "minimum": 0,
+            "type": "number"
+          },
+          "primary": {
+            "maximum": 5,
+            "minimum": 0,
+            "type": "number"
+          },
+          "secondary": {
+            "maximum": 5,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "BrandRoleViewDto": {
+        "properties": {
+          "colorIndex": {
+            "nullable": true,
+            "type": "number"
+          },
+          "hex": {
+            "example": "#1f4e79",
+            "type": "string"
+          },
+          "onColor": {
+            "description": "Text colour that reads on this colour",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "primary",
+              "accent",
+              "secondary",
+              "dark",
+              "light"
+            ],
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "own",
+              "derived",
+              "default"
+            ],
+            "type": "string"
+          },
+          "surfaceOnly": {
+            "description": "White text on it is below 3:1: use it for surfaces only",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "role",
+          "hex",
+          "source",
+          "colorIndex",
+          "onColor",
+          "surfaceOnly"
+        ],
+        "type": "object"
+      },
+      "BrandRolesViewDto": {
+        "properties": {
+          "accent": {
+            "$ref": "#/components/schemas/BrandRoleViewDto"
+          },
+          "dark": {
+            "$ref": "#/components/schemas/BrandRoleViewDto"
+          },
+          "light": {
+            "$ref": "#/components/schemas/BrandRoleViewDto"
+          },
+          "primary": {
+            "$ref": "#/components/schemas/BrandRoleViewDto"
+          },
+          "secondary": {
+            "$ref": "#/components/schemas/BrandRoleViewDto"
+          }
+        },
+        "required": [
+          "primary",
+          "accent",
+          "secondary",
+          "dark",
+          "light"
+        ],
+        "type": "object"
+      },
+      "BrandSuggestionDto": {
+        "properties": {
+          "colors": {
+            "description": "Up to six colours found in the logo, most frequent first; nothing is saved",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "colors"
+        ],
+        "type": "object"
+      },
+      "BrandViewDto": {
+        "properties": {
+          "colors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "extraColors": {
+            "description": "Colours no role took, for charts and sections",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "font": {
+            "nullable": true,
+            "type": "string"
+          },
+          "fonts": {
+            "description": "Fonts that can be chosen",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "hasLogo": {
+            "description": "Whether a logo is stored, so colours can be suggested from it",
+            "type": "boolean"
+          },
+          "roleOverrides": {
+            "$ref": "#/components/schemas/BrandRoleOverridesDto"
+          },
+          "roles": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BrandRolesViewDto"
+              }
+            ],
+            "description": "The five roles, filled from the colours, derived or neutral"
+          },
+          "tone": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "colors",
+          "roleOverrides",
+          "roles",
+          "extraColors",
+          "font",
+          "tone",
+          "fonts",
+          "hasLogo"
+        ],
+        "type": "object"
+      },
       "BulkAssignWorkTimeDTO": {
         "properties": {
           "overtime": {
@@ -2293,6 +2470,7 @@
       "CreateDealRequestDTO": {
         "properties": {
           "assigneeId": {
+            "nullable": true,
             "type": "number"
           },
           "boardId": {
@@ -3361,6 +3539,99 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "CreateNewsletterDto": {
+        "properties": {
+          "connectionId": {
+            "description": "Id of one of the caller's own active SMTP mail connections (GET /mailing/connections)",
+            "minimum": 1,
+            "type": "number"
+          },
+          "design": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NewsletterDesignDto"
+              }
+            ],
+            "description": "The mail as blocks; the server renders it into the HTML (600 px, mail-safe, brand colours) and keeps the newsletter in the visual editor. Send either design or html, not both. version 2 with a theme {font, headingFont, corners, buttonShape, header, background}; version 1 (no theme) still works. Each block has a unique id (lower-case letters, digits, dashes), a type and an optional style {background, image (sections only, https), space: none|small|medium|large, align: left|center, rounded, inset}. Colours are brand roles or neutrals: primary, accent, secondary, dark, light, white, mist, grey; text on a brand colour turns readable by itself. Types: header (logo or company name), heading {text, size: large|medium, align: left|center}, text {html}, image {src (https), alt, href|null, width: full|medium}, button {label, href, color: primary|accent|secondary|dark, align: left|center|full}, buttons {buttons: 2 to 3 of {label, href, color, variant: filled|outline}, align}, columns {left, right}, columns3 {columns: 3 of {src, alt, html}}, imageText {src, alt, href, html, side: left|right}, section {blocks: content blocks (no header, footer or section) on one background}, offer {eyebrow, title, oldPrice, price, label, href, color}, testimonial {quote, author, stars 0 to 5}, event {date YYYY-MM-DD, title, details, location, calendar: adds an add-to-calendar link}, coupon {title, note, code}, video {url (https; YouTube and Vimeo get their preview picture by themselves), src (own preview picture), caption}, social {links: 1 to 8 of {network: facebook|instagram|linkedin|youtube|xing|tiktok|whatsapp|website, href}, align}, divider, spacer {size: small|medium|large}, footer {text} (always last; the server adds the company name, address and the unsubscribe link, and appends one when missing). Rich text (html fields, footer.text) allows p, br, strong, em, u, a[href], ul, ol, li, h2 (heading paragraph), h3 (small uppercase line), data-align on p/h2/h3 and span with data-color (primary|accent|secondary|dark|muted) or data-size (small|large). At most 60 blocks, section children included. Fields, written as {{name}}: {{greeting}}, {{firstName}}, {{lastName}}, {{fullName}}, {{email}}, {{contactCompany}}, {{unsubscribeUrl}}, {{organizationName}}, {{organizationAddress}}, {{brandLogo}}, {{brandPrimary}}, {{brandOnPrimary}}, {{brandAccent}}, {{brandOnAccent}}, {{brandSecondary}}, {{brandOnSecondary}}, {{brandDark}}, {{brandOnDark}}, {{brandLight}}. {{greeting}} is the German letter greeting from the CRM salutation (\"Sehr geehrte Frau Weber\", else \"Guten Tag\"); {{contactCompany}} the contact's company; {{organizationName}}, {{organizationAddress}} and {{brandLogo}} (logo image URL, empty without a logo) are the sender's; {{brand…}} are the brand colours as #rrggbb. GET /campaigns/newsletters/placeholders lists them with example values."
+          },
+          "fromName": {
+            "description": "Sender name; the connection's name when empty",
+            "maxLength": 120,
+            "type": "string"
+          },
+          "html": {
+            "description": "Full HTML of the mail (inline styles, <style> in <head>, tables, images by https URL). Prefer `design`, which the server turns into mail-safe HTML in the brand colours. Fields, written as {{name}}: {{greeting}}, {{firstName}}, {{lastName}}, {{fullName}}, {{email}}, {{contactCompany}}, {{unsubscribeUrl}}, {{organizationName}}, {{organizationAddress}}, {{brandLogo}}, {{brandPrimary}}, {{brandOnPrimary}}, {{brandAccent}}, {{brandOnAccent}}, {{brandSecondary}}, {{brandOnSecondary}}, {{brandDark}}, {{brandOnDark}}, {{brandLight}}. {{greeting}} is the German letter greeting from the CRM salutation (\"Sehr geehrte Frau Weber\", else \"Guten Tag\"); {{contactCompany}} the contact's company; {{organizationName}}, {{organizationAddress}} and {{brandLogo}} (logo image URL, empty without a logo) are the sender's; {{brand…}} are the brand colours as #rrggbb. GET /campaigns/newsletters/placeholders lists them with example values. A link to {{unsubscribeUrl}} is required before sending. Scripts, forms and frames are removed. Setting html switches the newsletter to the HTML editor.",
+            "maxLength": 524288,
+            "type": "string"
+          },
+          "includeWithoutConsent": {
+            "description": "Also contacts without a recorded consent decision (existing customers, § 7 Abs. 3 UWG). Withdrawn consent and unsubscribed addresses are never included.",
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 120,
+            "type": "string"
+          },
+          "preheader": {
+            "description": "Preview line shown after the subject in most mail apps",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "replyTo": {
+            "description": "Reply-To address",
+            "format": "email",
+            "maxLength": 254,
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject line; placeholders allowed",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "tagIds": {
+            "description": "Contacts carrying any of these CRM tags; empty for every contact",
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "CreateNewsletterTemplateDto": {
+        "properties": {
+          "design": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NewsletterDesignDto"
+              }
+            ],
+            "description": "The mail as blocks; the server renders it into the HTML (600 px, mail-safe, brand colours) and keeps the newsletter in the visual editor. Send either design or html, not both. version 2 with a theme {font, headingFont, corners, buttonShape, header, background}; version 1 (no theme) still works. Each block has a unique id (lower-case letters, digits, dashes), a type and an optional style {background, image (sections only, https), space: none|small|medium|large, align: left|center, rounded, inset}. Colours are brand roles or neutrals: primary, accent, secondary, dark, light, white, mist, grey; text on a brand colour turns readable by itself. Types: header (logo or company name), heading {text, size: large|medium, align: left|center}, text {html}, image {src (https), alt, href|null, width: full|medium}, button {label, href, color: primary|accent|secondary|dark, align: left|center|full}, buttons {buttons: 2 to 3 of {label, href, color, variant: filled|outline}, align}, columns {left, right}, columns3 {columns: 3 of {src, alt, html}}, imageText {src, alt, href, html, side: left|right}, section {blocks: content blocks (no header, footer or section) on one background}, offer {eyebrow, title, oldPrice, price, label, href, color}, testimonial {quote, author, stars 0 to 5}, event {date YYYY-MM-DD, title, details, location, calendar: adds an add-to-calendar link}, coupon {title, note, code}, video {url (https; YouTube and Vimeo get their preview picture by themselves), src (own preview picture), caption}, social {links: 1 to 8 of {network: facebook|instagram|linkedin|youtube|xing|tiktok|whatsapp|website, href}, align}, divider, spacer {size: small|medium|large}, footer {text} (always last; the server adds the company name, address and the unsubscribe link, and appends one when missing). Rich text (html fields, footer.text) allows p, br, strong, em, u, a[href], ul, ol, li, h2 (heading paragraph), h3 (small uppercase line), data-align on p/h2/h3 and span with data-color (primary|accent|secondary|dark|muted) or data-size (small|large). At most 60 blocks, section children included. Fields, written as {{name}}: {{greeting}}, {{firstName}}, {{lastName}}, {{fullName}}, {{email}}, {{contactCompany}}, {{unsubscribeUrl}}, {{organizationName}}, {{organizationAddress}}, {{brandLogo}}, {{brandPrimary}}, {{brandOnPrimary}}, {{brandAccent}}, {{brandOnAccent}}, {{brandSecondary}}, {{brandOnSecondary}}, {{brandDark}}, {{brandOnDark}}, {{brandLight}}. {{greeting}} is the German letter greeting from the CRM salutation (\"Sehr geehrte Frau Weber\", else \"Guten Tag\"); {{contactCompany}} the contact's company; {{organizationName}}, {{organizationAddress}} and {{brandLogo}} (logo image URL, empty without a logo) are the sender's; {{brand…}} are the brand colours as #rrggbb. GET /campaigns/newsletters/placeholders lists them with example values."
+          },
+          "name": {
+            "example": "Winter-Check",
+            "maxLength": 80,
+            "type": "string"
+          },
+          "preheader": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject line; placeholders allowed",
+            "maxLength": 200,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "design"
+        ],
         "type": "object"
       },
       "CreateOfferDTO": {
@@ -4863,6 +5134,25 @@
         ],
         "type": "object"
       },
+      "CrmDuplicateBatchItem": {
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/CrmDuplicateCandidate"
+            },
+            "type": "array"
+          },
+          "index": {
+            "description": "0-based position of the draft in the request",
+            "type": "number"
+          }
+        },
+        "required": [
+          "index",
+          "candidates"
+        ],
+        "type": "object"
+      },
       "CrmDuplicateCandidate": {
         "properties": {
           "reasons": {
@@ -4892,6 +5182,22 @@
           "record",
           "score",
           "reasons"
+        ],
+        "type": "object"
+      },
+      "CrmDuplicateCheckBatchDto": {
+        "properties": {
+          "rows": {
+            "description": "At most 200 drafts",
+            "items": {
+              "$ref": "#/components/schemas/CrmDuplicateCheckDto"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "rows"
         ],
         "type": "object"
       },
@@ -6246,6 +6552,9 @@
             "maxLength": 1000,
             "nullable": true,
             "type": "string"
+          },
+          "infoBlock": {
+            "$ref": "#/components/schemas/InfoBlockConfigDTO"
           },
           "lineColumns": {
             "items": {
@@ -8100,8 +8409,37 @@
         },
         "type": "object"
       },
+      "ImportJobRowDecisionDto": {
+        "properties": {
+          "action": {
+            "enum": [
+              "create",
+              "merge",
+              "skip"
+            ],
+            "type": "string"
+          },
+          "targetId": {
+            "description": "The record to merge into; required for merge",
+            "minimum": 1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "type": "object"
+      },
       "ImportJobRowInputDto": {
         "properties": {
+          "decision": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ImportJobRowDecisionDto"
+              }
+            ],
+            "description": "The review decision; omitted, the match field decides"
+          },
           "payload": {
             "description": "The mapped row, keyed by field name",
             "type": "object"
@@ -8138,6 +8476,26 @@
         },
         "type": "object"
       },
+      "InfoBlockConfigDTO": {
+        "properties": {
+          "overrides": {
+            "items": {
+              "$ref": "#/components/schemas/InfoBlockOverrideDTO"
+            },
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/InfoBlockRowDTO"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "type": "object"
+      },
       "InfoBlockMmDTO": {
         "properties": {
           "right": {
@@ -8160,6 +8518,126 @@
           "top",
           "right",
           "width"
+        ],
+        "type": "object"
+      },
+      "InfoBlockOverrideDTO": {
+        "properties": {
+          "field": {
+            "enum": [
+              "customerNumber",
+              "documentDate",
+              "deliveryDate",
+              "validUntil",
+              "contract",
+              "contractSum",
+              "amendments",
+              "creditReference",
+              "seriesReference",
+              "orderNumber",
+              "projectNumber",
+              "contactPerson",
+              "contactPhone",
+              "custom"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "nullable": true,
+            "pattern": "^[a-z0-9]{1,12}$",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "INVOICE",
+              "PARTIAL_INVOICE",
+              "PROGRESS_INVOICE",
+              "CUMULATIVE_INVOICE",
+              "FINAL_INVOICE",
+              "OFFER",
+              "COST_ESTIMATE",
+              "ORDER_CONFIRMATION",
+              "ORDER_FORM",
+              "DELIVERY_NOTE",
+              "CREDIT_NOTE",
+              "CANCELLATION_INVOICE",
+              "RECURRING_TEMPLATE",
+              "PERFORMANCE_RECORD",
+              "PROFORMA_INVOICE",
+              "MEASUREMENT_SHEET",
+              "RETENTION_REQUEST",
+              "PURCHASE_ORDER",
+              "DUNNING",
+              "DUNNING_LEGAL_COVER",
+              "TIME_TRACKING_REPORT",
+              "WORK_REPORT",
+              "FINANCIAL_REPORT",
+              "CRM_EXPORT",
+              "ASSET_CATALOG_EXPORT"
+            ],
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 40,
+            "nullable": true,
+            "type": "string"
+          },
+          "visible": {
+            "nullable": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "field"
+        ],
+        "type": "object"
+      },
+      "InfoBlockRowDTO": {
+        "properties": {
+          "field": {
+            "enum": [
+              "customerNumber",
+              "documentDate",
+              "deliveryDate",
+              "validUntil",
+              "contract",
+              "contractSum",
+              "amendments",
+              "creditReference",
+              "seriesReference",
+              "orderNumber",
+              "projectNumber",
+              "contactPerson",
+              "contactPhone",
+              "custom"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "description": "CUSTOM rows only: tells several custom rows apart.",
+            "nullable": true,
+            "pattern": "^[a-z0-9]{1,12}$",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 40,
+            "nullable": true,
+            "type": "string"
+          },
+          "text": {
+            "description": "CUSTOM rows only: the value, with placeholders.",
+            "maxLength": 200,
+            "nullable": true,
+            "type": "string"
+          },
+          "visible": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "field",
+          "visible"
         ],
         "type": "object"
       },
@@ -8950,6 +9428,944 @@
         ],
         "type": "object"
       },
+      "NewsletterAudienceDto": {
+        "properties": {
+          "count": {
+            "description": "Distinct addresses that would receive the newsletter now",
+            "type": "number"
+          },
+          "excluded": {
+            "description": "Addresses left out: withdrawn consent, unsubscribed or bounced",
+            "type": "number"
+          },
+          "withConsent": {
+            "description": "Contacts in the selection with consent granted",
+            "type": "number"
+          },
+          "withoutConsent": {
+            "description": "Contacts in the selection without a recorded decision",
+            "type": "number"
+          }
+        },
+        "required": [
+          "count",
+          "withConsent",
+          "withoutConsent",
+          "excluded"
+        ],
+        "type": "object"
+      },
+      "NewsletterBlockDto": {
+        "properties": {
+          "align": {
+            "description": "heading, buttons, social: left|center; button: left|center|full",
+            "enum": [
+              "left",
+              "center",
+              "full"
+            ],
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          },
+          "blocks": {
+            "description": "section: its content blocks",
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "buttons": {
+            "description": "buttons: 2 to 3 of {label, href, color, variant}",
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "calendar": {
+            "type": "boolean"
+          },
+          "caption": {
+            "type": "string"
+          },
+          "code": {
+            "maxLength": 40,
+            "type": "string"
+          },
+          "color": {
+            "enum": [
+              "primary",
+              "accent",
+              "secondary",
+              "dark"
+            ],
+            "type": "string"
+          },
+          "columns": {
+            "description": "columns3: 3 of {src, alt, html}",
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "date": {
+            "example": "2027-02-14",
+            "type": "string"
+          },
+          "details": {
+            "type": "string"
+          },
+          "eyebrow": {
+            "type": "string"
+          },
+          "href": {
+            "description": "link: http(s), mailto, tel or {{unsubscribeUrl}}",
+            "nullable": true,
+            "type": "string"
+          },
+          "html": {
+            "description": "text, imageText: rich text",
+            "type": "string"
+          },
+          "id": {
+            "example": "b1",
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "left": {
+            "description": "columns: rich text of the left column",
+            "type": "string"
+          },
+          "links": {
+            "description": "social: 1 to 8 of {network, href}",
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "location": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "oldPrice": {
+            "description": "offer: struck-through price as written, e.g. \"189,00 €\"",
+            "type": "string"
+          },
+          "poster": {
+            "description": "video: preview picture the server found; send it back unchanged",
+            "type": "string"
+          },
+          "posterOf": {
+            "description": "video: the link the poster belongs to",
+            "type": "string"
+          },
+          "price": {
+            "description": "offer: price as written",
+            "type": "string"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "right": {
+            "description": "columns: rich text of the right column",
+            "type": "string"
+          },
+          "side": {
+            "description": "imageText: side of the picture",
+            "enum": [
+              "left",
+              "right"
+            ],
+            "type": "string"
+          },
+          "size": {
+            "description": "heading: large|medium; spacer: small|medium|large",
+            "enum": [
+              "large",
+              "medium",
+              "small"
+            ],
+            "type": "string"
+          },
+          "src": {
+            "description": "image, imageText: https URL (POST /campaigns/newsletters/images uploads one); video: own preview picture",
+            "type": "string"
+          },
+          "stars": {
+            "maximum": 5,
+            "minimum": 0,
+            "type": "number"
+          },
+          "style": {
+            "$ref": "#/components/schemas/NewsletterBlockStyleDto"
+          },
+          "text": {
+            "description": "heading: plain text",
+            "type": "string"
+          },
+          "title": {
+            "description": "offer, event, coupon: plain text",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "header",
+              "heading",
+              "text",
+              "image",
+              "button",
+              "columns",
+              "divider",
+              "spacer",
+              "footer",
+              "section",
+              "imageText",
+              "columns3",
+              "buttons",
+              "offer",
+              "testimonial",
+              "event",
+              "coupon",
+              "video",
+              "social"
+            ],
+            "type": "string"
+          },
+          "url": {
+            "description": "video: https link to the video",
+            "type": "string"
+          },
+          "width": {
+            "enum": [
+              "full",
+              "medium"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ],
+        "type": "object"
+      },
+      "NewsletterBlockStyleDto": {
+        "properties": {
+          "align": {
+            "enum": [
+              "left",
+              "center"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "background": {
+            "enum": [
+              "primary",
+              "accent",
+              "secondary",
+              "dark",
+              "light",
+              "white",
+              "mist",
+              "grey"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "image": {
+            "description": "Background picture (https), sections only",
+            "nullable": true,
+            "type": "string"
+          },
+          "inset": {
+            "description": "true: with a side margin like a card; false: edge to edge",
+            "type": "boolean"
+          },
+          "rounded": {
+            "type": "boolean"
+          },
+          "space": {
+            "enum": [
+              "none",
+              "small",
+              "medium",
+              "large"
+            ],
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "NewsletterDesignDto": {
+        "properties": {
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/NewsletterBlockDto"
+            },
+            "type": "array"
+          },
+          "theme": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NewsletterThemeDto"
+              }
+            ],
+            "description": "version 2; missing values take the defaults"
+          },
+          "version": {
+            "enum": [
+              1,
+              2
+            ],
+            "type": "number"
+          }
+        },
+        "required": [
+          "version",
+          "blocks"
+        ],
+        "type": "object"
+      },
+      "NewsletterImageDto": {
+        "properties": {
+          "url": {
+            "description": "Public https URL of the uploaded image, for an image block",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      },
+      "NewsletterMemberCountsDto": {
+        "properties": {
+          "all": {
+            "type": "number"
+          },
+          "excluded": {
+            "type": "number"
+          },
+          "receives": {
+            "type": "number"
+          },
+          "withConsent": {
+            "type": "number"
+          },
+          "withoutConsent": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "all",
+          "receives",
+          "withConsent",
+          "withoutConsent",
+          "excluded"
+        ],
+        "type": "object"
+      },
+      "NewsletterMemberPageDto": {
+        "properties": {
+          "counts": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NewsletterMemberCountsDto"
+              }
+            ],
+            "description": "Per filter, matching the search"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NewsletterMemberViewDto"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "total": {
+            "description": "Rows matching search and filter",
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "limit",
+          "counts"
+        ],
+        "type": "object"
+      },
+      "NewsletterMemberViewDto": {
+        "properties": {
+          "consent": {
+            "enum": [
+              "granted",
+              "withdrawn"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "contactId": {
+            "type": "number"
+          },
+          "email": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "receives": {
+            "description": "Would get the mail if it were sent now",
+            "type": "boolean"
+          },
+          "suppression": {
+            "description": "Why the address is blocked for every newsletter",
+            "enum": [
+              "unsubscribed",
+              "bounced",
+              "complaint",
+              "manual"
+            ],
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId",
+          "email",
+          "firstName",
+          "lastName",
+          "receives"
+        ],
+        "type": "object"
+      },
+      "NewsletterPlaceholderDto": {
+        "properties": {
+          "example": {
+            "description": "Sample value; organisation and brand fields show the real value",
+            "type": "string"
+          },
+          "group": {
+            "enum": [
+              "contact",
+              "organization",
+              "brand",
+              "system"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "example": "firstName",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "group",
+          "example"
+        ],
+        "type": "object"
+      },
+      "NewsletterPreviewDto": {
+        "properties": {
+          "contactId": {
+            "description": "The contact whose data filled the placeholders",
+            "nullable": true,
+            "type": "number"
+          },
+          "html": {
+            "type": "string"
+          },
+          "missing": {
+            "description": "What still blocks sending",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "values": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The field values used for this preview",
+            "type": "object"
+          }
+        },
+        "required": [
+          "subject",
+          "html",
+          "text",
+          "missing",
+          "values"
+        ],
+        "type": "object"
+      },
+      "NewsletterRecipientCountsDto": {
+        "properties": {
+          "all": {
+            "type": "number"
+          },
+          "failed": {
+            "type": "number"
+          },
+          "opened": {
+            "description": "Tracked recipients who opened",
+            "type": "number"
+          },
+          "pending": {
+            "type": "number"
+          },
+          "sending": {
+            "type": "number"
+          },
+          "sent": {
+            "type": "number"
+          },
+          "skipped": {
+            "type": "number"
+          },
+          "unsubscribed": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "all",
+          "pending",
+          "sending",
+          "sent",
+          "failed",
+          "skipped",
+          "unsubscribed",
+          "opened"
+        ],
+        "type": "object"
+      },
+      "NewsletterRecipientPageDto": {
+        "properties": {
+          "counts": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NewsletterRecipientCountsDto"
+              }
+            ],
+            "description": "Per status, matching the search"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NewsletterRecipientViewDto"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "total": {
+            "description": "Rows matching search and filter",
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "limit",
+          "counts"
+        ],
+        "type": "object"
+      },
+      "NewsletterRecipientViewDto": {
+        "properties": {
+          "contactId": {
+            "nullable": true,
+            "type": "number"
+          },
+          "email": {
+            "type": "string"
+          },
+          "error": {
+            "description": "The mail server's answer when the mail failed",
+            "nullable": true,
+            "type": "string"
+          },
+          "errorCode": {
+            "enum": [
+              "SMTP_LOGIN_REFUSED",
+              "SMTP_REGION_MISMATCH",
+              "SMTP_SENDER_REFUSED",
+              "SMTP_HOST_NOT_FOUND",
+              "SMTP_CONNECTION_REFUSED",
+              "SMTP_TIMEOUT",
+              "SMTP_TLS_MISMATCH",
+              "SMTP_CERTIFICATE_INVALID",
+              "SMTP_RATE_LIMITED",
+              "SMTP_FAILED",
+              "RECIPIENT_REFUSED",
+              "CONNECTION_INACTIVE",
+              "FEATURE_OFF"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "id": {
+            "type": "number"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "openCount": {
+            "type": "number"
+          },
+          "openedAt": {
+            "description": "First open; only for tracked recipients",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "sentAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "sending",
+              "sent",
+              "failed",
+              "skipped"
+            ],
+            "type": "string"
+          },
+          "tracksOpens": {
+            "description": "Opens count for this person: the contact had consented when the send started",
+            "type": "boolean"
+          },
+          "unsubscribedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "firstName",
+          "lastName",
+          "status",
+          "tracksOpens",
+          "openCount"
+        ],
+        "type": "object"
+      },
+      "NewsletterTemplateDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdByName": {
+            "description": "Who saved it",
+            "nullable": true,
+            "type": "string"
+          },
+          "design": {
+            "$ref": "#/components/schemas/NewsletterDesignDto"
+          },
+          "id": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "preheader": {
+            "nullable": true,
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "subject",
+          "preheader",
+          "design",
+          "createdByName",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "NewsletterThemeDto": {
+        "properties": {
+          "background": {
+            "description": "Page colour around the mail",
+            "enum": [
+              "primary",
+              "accent",
+              "secondary",
+              "dark",
+              "light",
+              "white",
+              "mist",
+              "grey"
+            ],
+            "type": "string"
+          },
+          "buttonShape": {
+            "enum": [
+              "filled",
+              "outline",
+              "pill"
+            ],
+            "type": "string"
+          },
+          "corners": {
+            "enum": [
+              "square",
+              "soft",
+              "round"
+            ],
+            "type": "string"
+          },
+          "font": {
+            "enum": [
+              "arial",
+              "helvetica",
+              "verdana",
+              "trebuchet",
+              "georgia"
+            ],
+            "type": "string"
+          },
+          "header": {
+            "enum": [
+              "logoLeft",
+              "logoCenter",
+              "band"
+            ],
+            "type": "string"
+          },
+          "headingFont": {
+            "enum": [
+              "arial",
+              "helvetica",
+              "verdana",
+              "trebuchet",
+              "georgia",
+              "same"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "font",
+          "headingFont",
+          "corners",
+          "buttonShape",
+          "header",
+          "background"
+        ],
+        "type": "object"
+      },
+      "NewsletterViewDto": {
+        "properties": {
+          "anonymousOpenCount": {
+            "description": "Opens of recipients without consent, every load counted, nobody named",
+            "type": "number"
+          },
+          "connectionId": {
+            "nullable": true,
+            "type": "number"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBy": {
+            "type": "number"
+          },
+          "design": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NewsletterDesignDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "editor": {
+            "description": "visual: html is rendered from design; html: written by hand or by an agent",
+            "enum": [
+              "visual",
+              "html"
+            ],
+            "type": "string"
+          },
+          "failedCount": {
+            "type": "number"
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "fromName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "html": {
+            "type": "string"
+          },
+          "id": {
+            "type": "number"
+          },
+          "includeWithoutConsent": {
+            "type": "boolean"
+          },
+          "lastError": {
+            "description": "Why a running send paused, as the mail server said it",
+            "nullable": true,
+            "type": "string"
+          },
+          "lastErrorCode": {
+            "description": "Why a running send paused, as a code",
+            "enum": [
+              "SMTP_LOGIN_REFUSED",
+              "SMTP_REGION_MISMATCH",
+              "SMTP_SENDER_REFUSED",
+              "SMTP_HOST_NOT_FOUND",
+              "SMTP_CONNECTION_REFUSED",
+              "SMTP_TIMEOUT",
+              "SMTP_TLS_MISMATCH",
+              "SMTP_CERTIFICATE_INVALID",
+              "SMTP_RATE_LIMITED",
+              "SMTP_FAILED",
+              "RECIPIENT_REFUSED",
+              "CONNECTION_INACTIVE",
+              "FEATURE_OFF"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "openedCount": {
+            "description": "Of the tracked recipients, how many opened at least once",
+            "type": "number"
+          },
+          "preheader": {
+            "nullable": true,
+            "type": "string"
+          },
+          "recipientCount": {
+            "type": "number"
+          },
+          "replyTo": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sentCount": {
+            "type": "number"
+          },
+          "skippedCount": {
+            "type": "number"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "sending",
+              "sent",
+              "cancelled"
+            ],
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "tagIds": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "trackedCount": {
+            "description": "Sent recipients whose opens count per person (their contact consented)",
+            "type": "number"
+          },
+          "unsubscribeCount": {
+            "type": "number"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "subject",
+          "html",
+          "editor",
+          "tagIds",
+          "includeWithoutConsent",
+          "status",
+          "recipientCount",
+          "sentCount",
+          "failedCount",
+          "skippedCount",
+          "unsubscribeCount",
+          "trackedCount",
+          "openedCount",
+          "anonymousOpenCount",
+          "createdBy",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
       "NightSurchargeDto": {
         "properties": {
           "fromHour": {
@@ -9260,6 +10676,11 @@
             "type": "boolean"
           },
           "hideLongText": {
+            "type": "boolean"
+          },
+          "hidePaymentDetails": {
+            "default": false,
+            "description": "Leave the payment card (account, payment reference, amount, Girocode) off the PDF, whatever the payment method. Payment terms and footer bank details still print.",
             "type": "boolean"
           },
           "language": {
@@ -12533,6 +13954,23 @@
         },
         "type": "object"
       },
+      "SendNewsletterTestDto": {
+        "properties": {
+          "to": {
+            "items": {
+              "format": "email",
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "to"
+        ],
+        "type": "object"
+      },
       "SendOfferByMailDto": {
         "properties": {
           "bcc": {
@@ -12639,6 +14077,42 @@
         },
         "required": [
           "attachments"
+        ],
+        "type": "object"
+      },
+      "SetNewsletterConsentDto": {
+        "properties": {
+          "contactIds": {
+            "description": "CRM contact ids",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 5000,
+            "type": "array"
+          },
+          "source": {
+            "description": "Where the decision comes from, e.g. \"Double-Opt-in Website 2025\" or \"Import SendGrid-Liste\"",
+            "maxLength": 120,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "granted",
+              "withdrawn"
+            ],
+            "type": "string"
+          },
+          "tagIds": {
+            "description": "Or every contact carrying any of these tags",
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "status",
+          "source"
         ],
         "type": "object"
       },
@@ -13470,9 +14944,9 @@
           },
           "buttonStyle": {
             "enum": [
-              "rounded",
+              "square",
               "pill",
-              "square"
+              "rounded"
             ],
             "type": "string"
           },
@@ -13516,6 +14990,47 @@
           "name",
           "address"
         ],
+        "type": "object"
+      },
+      "UpdateBrandDto": {
+        "properties": {
+          "colors": {
+            "description": "The organisation's own colours, `#rrggbb`, first is the main colour; empty clears them",
+            "example": [
+              "#1f4e79",
+              "#f2a900"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 6,
+            "type": "array"
+          },
+          "font": {
+            "enum": [
+              "Inter",
+              "Roboto",
+              "Open Sans",
+              "Lato",
+              "Montserrat",
+              "Source Sans 3",
+              "Merriweather",
+              "Georgia",
+              "Arial"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "roleOverrides": {
+            "$ref": "#/components/schemas/BrandRoleOverridesDto"
+          },
+          "tone": {
+            "example": "sachlich, regional, Meisterbetrieb",
+            "maxLength": 200,
+            "nullable": true,
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "UpdateCalendarDto": {
@@ -14644,6 +16159,66 @@
           },
           "unitId": {
             "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateNewsletterDto": {
+        "properties": {
+          "connectionId": {
+            "description": "Id of one of the caller's own active SMTP mail connections (GET /mailing/connections)",
+            "minimum": 1,
+            "type": "number"
+          },
+          "design": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NewsletterDesignDto"
+              }
+            ],
+            "description": "The mail as blocks; the server renders it into the HTML (600 px, mail-safe, brand colours) and keeps the newsletter in the visual editor. Send either design or html, not both. version 2 with a theme {font, headingFont, corners, buttonShape, header, background}; version 1 (no theme) still works. Each block has a unique id (lower-case letters, digits, dashes), a type and an optional style {background, image (sections only, https), space: none|small|medium|large, align: left|center, rounded, inset}. Colours are brand roles or neutrals: primary, accent, secondary, dark, light, white, mist, grey; text on a brand colour turns readable by itself. Types: header (logo or company name), heading {text, size: large|medium, align: left|center}, text {html}, image {src (https), alt, href|null, width: full|medium}, button {label, href, color: primary|accent|secondary|dark, align: left|center|full}, buttons {buttons: 2 to 3 of {label, href, color, variant: filled|outline}, align}, columns {left, right}, columns3 {columns: 3 of {src, alt, html}}, imageText {src, alt, href, html, side: left|right}, section {blocks: content blocks (no header, footer or section) on one background}, offer {eyebrow, title, oldPrice, price, label, href, color}, testimonial {quote, author, stars 0 to 5}, event {date YYYY-MM-DD, title, details, location, calendar: adds an add-to-calendar link}, coupon {title, note, code}, video {url (https; YouTube and Vimeo get their preview picture by themselves), src (own preview picture), caption}, social {links: 1 to 8 of {network: facebook|instagram|linkedin|youtube|xing|tiktok|whatsapp|website, href}, align}, divider, spacer {size: small|medium|large}, footer {text} (always last; the server adds the company name, address and the unsubscribe link, and appends one when missing). Rich text (html fields, footer.text) allows p, br, strong, em, u, a[href], ul, ol, li, h2 (heading paragraph), h3 (small uppercase line), data-align on p/h2/h3 and span with data-color (primary|accent|secondary|dark|muted) or data-size (small|large). At most 60 blocks, section children included. Fields, written as {{name}}: {{greeting}}, {{firstName}}, {{lastName}}, {{fullName}}, {{email}}, {{contactCompany}}, {{unsubscribeUrl}}, {{organizationName}}, {{organizationAddress}}, {{brandLogo}}, {{brandPrimary}}, {{brandOnPrimary}}, {{brandAccent}}, {{brandOnAccent}}, {{brandSecondary}}, {{brandOnSecondary}}, {{brandDark}}, {{brandOnDark}}, {{brandLight}}. {{greeting}} is the German letter greeting from the CRM salutation (\"Sehr geehrte Frau Weber\", else \"Guten Tag\"); {{contactCompany}} the contact's company; {{organizationName}}, {{organizationAddress}} and {{brandLogo}} (logo image URL, empty without a logo) are the sender's; {{brand…}} are the brand colours as #rrggbb. GET /campaigns/newsletters/placeholders lists them with example values."
+          },
+          "fromName": {
+            "description": "Sender name; the connection's name when empty",
+            "maxLength": 120,
+            "type": "string"
+          },
+          "html": {
+            "description": "Full HTML of the mail (inline styles, <style> in <head>, tables, images by https URL). Prefer `design`, which the server turns into mail-safe HTML in the brand colours. Fields, written as {{name}}: {{greeting}}, {{firstName}}, {{lastName}}, {{fullName}}, {{email}}, {{contactCompany}}, {{unsubscribeUrl}}, {{organizationName}}, {{organizationAddress}}, {{brandLogo}}, {{brandPrimary}}, {{brandOnPrimary}}, {{brandAccent}}, {{brandOnAccent}}, {{brandSecondary}}, {{brandOnSecondary}}, {{brandDark}}, {{brandOnDark}}, {{brandLight}}. {{greeting}} is the German letter greeting from the CRM salutation (\"Sehr geehrte Frau Weber\", else \"Guten Tag\"); {{contactCompany}} the contact's company; {{organizationName}}, {{organizationAddress}} and {{brandLogo}} (logo image URL, empty without a logo) are the sender's; {{brand…}} are the brand colours as #rrggbb. GET /campaigns/newsletters/placeholders lists them with example values. A link to {{unsubscribeUrl}} is required before sending. Scripts, forms and frames are removed. Setting html switches the newsletter to the HTML editor.",
+            "maxLength": 524288,
+            "type": "string"
+          },
+          "includeWithoutConsent": {
+            "description": "Also contacts without a recorded consent decision (existing customers, § 7 Abs. 3 UWG). Withdrawn consent and unsubscribed addresses are never included.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "Internal name, not shown to recipients",
+            "maxLength": 120,
+            "type": "string"
+          },
+          "preheader": {
+            "description": "Preview line shown after the subject in most mail apps",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "replyTo": {
+            "description": "Reply-To address",
+            "format": "email",
+            "maxLength": 254,
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject line; placeholders allowed",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "tagIds": {
+            "description": "Contacts carrying any of these CRM tags; empty for every contact",
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
           }
         },
         "type": "object"
@@ -22244,6 +23819,1150 @@
         ]
       }
     },
+    "/api/v1/campaigns/newsletters": {
+      "get": {
+        "operationId": "NewslettersController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/NewsletterViewDto"
+                      },
+                      "type": "array"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Newsletters, newest first (without their HTML)",
+        "tags": [
+          "Newsletter",
+          "Newsletter"
+        ]
+      },
+      "post": {
+        "operationId": "NewslettersController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateNewsletterDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/NewsletterViewDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 201,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Create a draft newsletter",
+        "tags": [
+          "Newsletter",
+          "Newsletter"
+        ]
+      }
+    },
+    "/api/v1/campaigns/newsletters/consent": {
+      "post": {
+        "operationId": "NewslettersController_setConsent",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetNewsletterConsentDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Record newsletter consent (granted or withdrawn) for contacts, by id or by tag",
+        "tags": [
+          "Newsletter",
+          "Newsletter"
+        ]
+      }
+    },
+    "/api/v1/campaigns/newsletters/images": {
+      "post": {
+        "operationId": "NewslettersController_uploadImage",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/NewsletterImageDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 201,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Upload an image for a newsletter; answers its public URL",
+        "tags": [
+          "Newsletter",
+          "Newsletter"
+        ]
+      }
+    },
+    "/api/v1/campaigns/newsletters/placeholders": {
+      "get": {
+        "operationId": "NewslettersController_placeholders",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/NewsletterPlaceholderDto"
+                      },
+                      "type": "array"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Every field a newsletter may use as {{name}}, with example values",
+        "tags": [
+          "Newsletter",
+          "Newsletter"
+        ]
+      }
+    },
+    "/api/v1/campaigns/newsletters/templates": {
+      "get": {
+        "operationId": "NewslettersController_listTemplates",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/NewsletterTemplateDto"
+                      },
+                      "type": "array"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Designs saved for reuse in the organisation, newest first",
+        "tags": [
+          "Newsletter",
+          "Newsletter"
+        ]
+      },
+      "post": {
+        "operationId": "NewslettersController_createTemplate",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateNewsletterTemplateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/NewsletterTemplateDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 201,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Save a design (blocks and mail style, no audience) for reuse by everyone in the organisation",
+        "tags": [
+          "Newsletter",
+          "Newsletter"
+        ]
+      }
+    },
+    "/api/v1/campaigns/newsletters/{id}": {
+      "get": {
+        "operationId": "NewslettersController_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/NewsletterViewDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "One newsletter with its HTML template",
+        "tags": [
+          "Newsletter",
+          "Newsletter"
+        ]
+      },
+      "patch": {
+        "operationId": "NewslettersController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateNewsletterDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/NewsletterViewDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Change a draft newsletter",
+        "tags": [
+          "Newsletter",
+          "Newsletter"
+        ]
+      }
+    },
+    "/api/v1/campaigns/newsletters/{id}/audience": {
+      "get": {
+        "operationId": "NewslettersController_audience",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/NewsletterAudienceDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "How many addresses the newsletter would reach right now",
+        "tags": [
+          "Newsletter",
+          "Newsletter"
+        ]
+      }
+    },
+    "/api/v1/campaigns/newsletters/{id}/cancel": {
+      "post": {
+        "operationId": "NewslettersController_cancel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Stop a running send; who was not mailed yet is skipped",
+        "tags": [
+          "Newsletter",
+          "Newsletter"
+        ]
+      }
+    },
+    "/api/v1/campaigns/newsletters/{id}/duplicate": {
+      "post": {
+        "operationId": "NewslettersController_duplicate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/NewsletterViewDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 201,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "A new draft with the same template and audience",
+        "tags": [
+          "Newsletter",
+          "Newsletter"
+        ]
+      }
+    },
+    "/api/v1/campaigns/newsletters/{id}/members": {
+      "get": {
+        "operationId": "NewslettersController_members",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Part of the address or the name",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "receives: would get the mail now; excluded: left out by consent or suppression",
+            "in": "query",
+            "name": "filter",
+            "required": false,
+            "schema": {
+              "enum": [
+                "receives",
+                "withConsent",
+                "withoutConsent",
+                "excluded"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/NewsletterMemberPageDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Who the selection of a draft holds now, one row per address, and whether each would get it",
+        "tags": [
+          "Newsletter",
+          "Newsletter"
+        ]
+      }
+    },
+    "/api/v1/campaigns/newsletters/{id}/preview": {
+      "get": {
+        "operationId": "NewslettersController_preview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Fill the placeholders from this CRM contact; else from the first contact of the audience",
+            "in": "query",
+            "name": "contactId",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/NewsletterPreviewDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "The mail as one recipient will get it",
+        "tags": [
+          "Newsletter",
+          "Newsletter"
+        ]
+      }
+    },
+    "/api/v1/campaigns/newsletters/{id}/recipients": {
+      "get": {
+        "operationId": "NewslettersController_recipients",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Part of the address or the name",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "pending",
+                "sending",
+                "sent",
+                "failed",
+                "skipped",
+                "unsubscribed",
+                "opened"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/NewsletterRecipientPageDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Recipients of a started newsletter with their delivery status",
+        "tags": [
+          "Newsletter",
+          "Newsletter"
+        ]
+      }
+    },
+    "/api/v1/campaigns/newsletters/{id}/test": {
+      "post": {
+        "operationId": "NewslettersController_test",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendNewsletterTestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Send the newsletter as a test to up to five addresses",
+        "tags": [
+          "Newsletter",
+          "Newsletter"
+        ]
+      }
+    },
     "/api/v1/chat/conversations": {
       "get": {
         "operationId": "NxChatController_getConversations",
@@ -23601,6 +26320,80 @@
           }
         ],
         "summary": "Companies a draft probably duplicates, up to five, with reasons",
+        "tags": [
+          "Companies"
+        ]
+      }
+    },
+    "/api/v1/crm/companies/duplicates/check-batch": {
+      "post": {
+        "operationId": "NxCrmDuplicatesController_checkCompanies",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrmDuplicateCheckBatchDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/CrmDuplicateBatchItem"
+                      },
+                      "type": "array"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Companies each of up to 200 drafts probably duplicates, for an import before it runs",
         "tags": [
           "Companies"
         ]
@@ -25018,6 +27811,80 @@
         ]
       }
     },
+    "/api/v1/crm/contacts/duplicates/check-batch": {
+      "post": {
+        "operationId": "NxCrmDuplicatesController_checkContacts",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrmDuplicateCheckBatchDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/CrmDuplicateBatchItem"
+                      },
+                      "type": "array"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Contacts each of up to 200 drafts probably duplicates, for an import before it runs",
+        "tags": [
+          "Contacts"
+        ]
+      }
+    },
     "/api/v1/crm/contacts/merge": {
       "post": {
         "operationId": "NxCrmMergeController_mergeContacts",
@@ -25584,9 +28451,19 @@
             }
           },
           {
+            "description": "Search term; may be empty when companyIds is given",
             "in": "query",
             "name": "q",
-            "required": true,
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated company ids: only contacts linked to one of them",
+            "in": "query",
+            "name": "companyIds",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -25608,7 +28485,7 @@
             "api-key": []
           }
         ],
-        "summary": "Search contacts by query string",
+        "summary": "Search contacts by query string, optionally only the contacts of given companies",
         "tags": [
           "Contacts"
         ]
@@ -37842,6 +40719,197 @@
         ]
       }
     },
+    "/api/v1/organization/brand": {
+      "get": {
+        "operationId": "OrganizationBrandController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/BrandViewDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Brand colours and the five roles filled from them",
+        "tags": [
+          "Organization"
+        ]
+      },
+      "put": {
+        "operationId": "OrganizationBrandController_update",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBrandDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/BrandViewDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Save brand colours, pinned roles, font and tone",
+        "tags": [
+          "Organization"
+        ]
+      }
+    },
+    "/api/v1/organization/brand/suggest-from-logo": {
+      "post": {
+        "operationId": "OrganizationBrandController_suggest",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/BrandSuggestionDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Colours found in the stored logo; nothing is saved",
+        "tags": [
+          "Organization"
+        ]
+      }
+    },
     "/api/v1/organization/{orgId}": {
       "get": {
         "operationId": "NxOrganizationsController_getOrganization",
@@ -43568,10 +46636,10 @@
               "enum": [
                 "title",
                 "createdAt",
-                "comments",
-                "subtasks",
                 "taskNumber",
-                "dueDate"
+                "dueDate",
+                "comments",
+                "subtasks"
               ],
               "type": "string"
             }
@@ -43808,10 +46876,10 @@
               "enum": [
                 "title",
                 "createdAt",
-                "comments",
-                "subtasks",
                 "taskNumber",
-                "dueDate"
+                "dueDate",
+                "comments",
+                "subtasks"
               ],
               "type": "string"
             }
@@ -44723,10 +47791,10 @@
               "enum": [
                 "title",
                 "createdAt",
-                "comments",
-                "subtasks",
                 "taskNumber",
-                "dueDate"
+                "dueDate",
+                "comments",
+                "subtasks"
               ],
               "type": "string"
             }
@@ -50868,6 +53936,10 @@
     {
       "description": "",
       "name": "MeasurementSheet"
+    },
+    {
+      "description": "",
+      "name": "Newsletter"
     },
     {
       "description": "Create and manage offers / quotes",
