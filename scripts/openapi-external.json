@@ -3554,7 +3554,7 @@
                 "$ref": "#/components/schemas/NewsletterDesignDto"
               }
             ],
-            "description": "The mail as blocks; the server renders it into the HTML (600 px, mail-safe, brand colours) and keeps the newsletter in the visual editor. Send either design or html, not both. version 2 with a theme {font, headingFont, corners, buttonShape, header, background}; version 1 (no theme) still works. Each block has a unique id (lower-case letters, digits, dashes), a type and an optional style {background, image (sections only, https), space: none|small|medium|large, align: left|center, rounded, inset}. Colours are brand roles or neutrals: primary, accent, secondary, dark, light, white, mist, grey; text on a brand colour turns readable by itself. Types: header (logo or company name), heading {text, size: large|medium, align: left|center}, text {html}, image {src (https), alt, href|null, width: full|medium}, button {label, href, color: primary|accent|secondary|dark, align: left|center|full}, buttons {buttons: 2 to 3 of {label, href, color, variant: filled|outline}, align}, columns {left, right}, columns3 {columns: 3 of {src, alt, html}}, imageText {src, alt, href, html, side: left|right}, section {blocks: content blocks (no header, footer or section) on one background}, offer {eyebrow, title, oldPrice, price, label, href, color}, testimonial {quote, author, stars 0 to 5}, event {date YYYY-MM-DD, title, details, location, calendar: adds an add-to-calendar link}, coupon {title, note, code}, video {url (https; YouTube and Vimeo get their preview picture by themselves), src (own preview picture), caption}, social {links: 1 to 8 of {network: facebook|instagram|linkedin|youtube|xing|tiktok|whatsapp|website, href}, align}, divider, spacer {size: small|medium|large}, footer {text} (always last; the server adds the company name, address and the unsubscribe link, and appends one when missing). Rich text (html fields, footer.text) allows p, br, strong, em, u, a[href], ul, ol, li, h2 (heading paragraph), h3 (small uppercase line), data-align on p/h2/h3 and span with data-color (primary|accent|secondary|dark|muted) or data-size (small|large). At most 60 blocks, section children included. Fields, written as {{name}}: {{greeting}}, {{firstName}}, {{lastName}}, {{fullName}}, {{email}}, {{contactCompany}}, {{unsubscribeUrl}}, {{organizationName}}, {{organizationAddress}}, {{brandLogo}}, {{brandPrimary}}, {{brandOnPrimary}}, {{brandAccent}}, {{brandOnAccent}}, {{brandSecondary}}, {{brandOnSecondary}}, {{brandDark}}, {{brandOnDark}}, {{brandLight}}. {{greeting}} is the German letter greeting from the CRM salutation (\"Sehr geehrte Frau Weber\", else \"Guten Tag\"); {{contactCompany}} the contact's company; {{organizationName}}, {{organizationAddress}} and {{brandLogo}} (logo image URL, empty without a logo) are the sender's; {{brand…}} are the brand colours as #rrggbb. GET /campaigns/newsletters/placeholders lists them with example values."
+            "description": "The mail as blocks; the server renders it into the HTML (600 px, mail-safe, brand colours) and keeps the newsletter in the visual editor. Send either design or html, not both. version 2 with a theme {layout: classic|editorial (editorial: calm paper, large type, hairline rows, phone rules), font, headingFont, corners, buttonShape, header: logoLeft|logoCenter|band|chip|minimal|none (minimal: logo left, the header block's note right), background, paper (the mail's own colour)}; version 1 (no theme) still works. Fonts: arial, helvetica, verdana, trebuchet, georgia, inter, dmsans, manrope, spacegrotesk, bricolage, fraunces, playfair; the last seven are web fonts with a mail-safe fallback. Each block has a unique id (lower-case letters, digits, dashes), a type and an optional style {background, image (sections only, https or a library asset), space: none|small|medium|large, align: left|center, rounded, inset}. Pictures may be library assets written as asset:illustrations/<name>.png, asset:patterns/<name>.png or asset:photos/<name>.jpg (GET /campaigns/newsletters/library lists the templates that use them). Colours are brand roles, neutrals or papers: primary, accent, secondary, dark, light, white, mist, grey, cream, sand, linen, stone, night; text on a brand colour or the night paper turns readable by itself. Types: header {note (short line beside the logo, minimal header)}, heading {text (a line break stays), size: giant|poster|display|large|medium, align: left|center}, text {html}, image {src (https), alt, href|null, width: full|medium|small|bleed (edge to edge)}, tiles {tiles: 2 to 3 of {background, eyebrow, title, text, label, href}}, button {label, href, color: primary|accent|secondary|dark, align: left|center|full}, buttons {buttons: 2 to 3 of {label, href, color, variant: filled|outline}, align}, columns {left, right}, columns3 {columns: 3 of {src, alt, html}}, imageText {src, alt, href, html, side: left|right}, section {blocks: content blocks (no header, footer or section) on one background}, offer {eyebrow, title, oldPrice, price, label, href, color}, testimonial {quote, author, stars 0 to 5}, event {date YYYY-MM-DD, title, details, location, calendar: adds an add-to-calendar link, display: card|poster (big date)}, coupon {title, note, code}, facts {items: 2 to 4 of {value, label}}, details {rows: 1 to 8 of {label, value}}, rating {note, href (each score n links to href with score=n), max: 5}, signature {name, role}, gallery {items: 2 to 3 of {src, alt, caption}}, video {url (https; YouTube and Vimeo get their preview picture by themselves), src (own preview picture), caption}, social {links: 1 to 8 of {network: facebook|instagram|linkedin|youtube|xing|tiktok|whatsapp|website, href}, align}, divider, spacer {size: small|medium|large}, footer {text} (always last; the server adds the company name, address and the unsubscribe link, and appends one when missing). Rich text (html fields, footer.text) allows p, br, strong, em, u, a[href], ul, ol, li, h2 (heading paragraph), h3 (small uppercase line), data-align on p/h2/h3 and span with data-color (primary|accent|secondary|dark|muted) or data-size (small|large|huge|script). At most 60 blocks, section children included. Fields, written as {{name}}: {{greeting}}, {{firstName}}, {{lastName}}, {{fullName}}, {{email}}, {{contactCompany}}, {{unsubscribeUrl}}, {{organizationName}}, {{organizationAddress}}, {{brandLogo}}, {{brandPrimary}}, {{brandOnPrimary}}, {{brandAccent}}, {{brandOnAccent}}, {{brandSecondary}}, {{brandOnSecondary}}, {{brandDark}}, {{brandOnDark}}, {{brandLight}}. {{greeting}} is the German letter greeting from the CRM salutation (\"Sehr geehrte Frau Weber\", else \"Guten Tag\"); {{contactCompany}} the contact's company; {{organizationName}}, {{organizationAddress}} and {{brandLogo}} (logo image URL, empty without a logo) are the sender's; {{brand…}} are the brand colours as #rrggbb. GET /campaigns/newsletters/placeholders lists them with example values."
           },
           "fromName": {
             "description": "Sender name; the connection's name when empty",
@@ -3611,7 +3611,7 @@
                 "$ref": "#/components/schemas/NewsletterDesignDto"
               }
             ],
-            "description": "The mail as blocks; the server renders it into the HTML (600 px, mail-safe, brand colours) and keeps the newsletter in the visual editor. Send either design or html, not both. version 2 with a theme {font, headingFont, corners, buttonShape, header, background}; version 1 (no theme) still works. Each block has a unique id (lower-case letters, digits, dashes), a type and an optional style {background, image (sections only, https), space: none|small|medium|large, align: left|center, rounded, inset}. Colours are brand roles or neutrals: primary, accent, secondary, dark, light, white, mist, grey; text on a brand colour turns readable by itself. Types: header (logo or company name), heading {text, size: large|medium, align: left|center}, text {html}, image {src (https), alt, href|null, width: full|medium}, button {label, href, color: primary|accent|secondary|dark, align: left|center|full}, buttons {buttons: 2 to 3 of {label, href, color, variant: filled|outline}, align}, columns {left, right}, columns3 {columns: 3 of {src, alt, html}}, imageText {src, alt, href, html, side: left|right}, section {blocks: content blocks (no header, footer or section) on one background}, offer {eyebrow, title, oldPrice, price, label, href, color}, testimonial {quote, author, stars 0 to 5}, event {date YYYY-MM-DD, title, details, location, calendar: adds an add-to-calendar link}, coupon {title, note, code}, video {url (https; YouTube and Vimeo get their preview picture by themselves), src (own preview picture), caption}, social {links: 1 to 8 of {network: facebook|instagram|linkedin|youtube|xing|tiktok|whatsapp|website, href}, align}, divider, spacer {size: small|medium|large}, footer {text} (always last; the server adds the company name, address and the unsubscribe link, and appends one when missing). Rich text (html fields, footer.text) allows p, br, strong, em, u, a[href], ul, ol, li, h2 (heading paragraph), h3 (small uppercase line), data-align on p/h2/h3 and span with data-color (primary|accent|secondary|dark|muted) or data-size (small|large). At most 60 blocks, section children included. Fields, written as {{name}}: {{greeting}}, {{firstName}}, {{lastName}}, {{fullName}}, {{email}}, {{contactCompany}}, {{unsubscribeUrl}}, {{organizationName}}, {{organizationAddress}}, {{brandLogo}}, {{brandPrimary}}, {{brandOnPrimary}}, {{brandAccent}}, {{brandOnAccent}}, {{brandSecondary}}, {{brandOnSecondary}}, {{brandDark}}, {{brandOnDark}}, {{brandLight}}. {{greeting}} is the German letter greeting from the CRM salutation (\"Sehr geehrte Frau Weber\", else \"Guten Tag\"); {{contactCompany}} the contact's company; {{organizationName}}, {{organizationAddress}} and {{brandLogo}} (logo image URL, empty without a logo) are the sender's; {{brand…}} are the brand colours as #rrggbb. GET /campaigns/newsletters/placeholders lists them with example values."
+            "description": "The mail as blocks; the server renders it into the HTML (600 px, mail-safe, brand colours) and keeps the newsletter in the visual editor. Send either design or html, not both. version 2 with a theme {layout: classic|editorial (editorial: calm paper, large type, hairline rows, phone rules), font, headingFont, corners, buttonShape, header: logoLeft|logoCenter|band|chip|minimal|none (minimal: logo left, the header block's note right), background, paper (the mail's own colour)}; version 1 (no theme) still works. Fonts: arial, helvetica, verdana, trebuchet, georgia, inter, dmsans, manrope, spacegrotesk, bricolage, fraunces, playfair; the last seven are web fonts with a mail-safe fallback. Each block has a unique id (lower-case letters, digits, dashes), a type and an optional style {background, image (sections only, https or a library asset), space: none|small|medium|large, align: left|center, rounded, inset}. Pictures may be library assets written as asset:illustrations/<name>.png, asset:patterns/<name>.png or asset:photos/<name>.jpg (GET /campaigns/newsletters/library lists the templates that use them). Colours are brand roles, neutrals or papers: primary, accent, secondary, dark, light, white, mist, grey, cream, sand, linen, stone, night; text on a brand colour or the night paper turns readable by itself. Types: header {note (short line beside the logo, minimal header)}, heading {text (a line break stays), size: giant|poster|display|large|medium, align: left|center}, text {html}, image {src (https), alt, href|null, width: full|medium|small|bleed (edge to edge)}, tiles {tiles: 2 to 3 of {background, eyebrow, title, text, label, href}}, button {label, href, color: primary|accent|secondary|dark, align: left|center|full}, buttons {buttons: 2 to 3 of {label, href, color, variant: filled|outline}, align}, columns {left, right}, columns3 {columns: 3 of {src, alt, html}}, imageText {src, alt, href, html, side: left|right}, section {blocks: content blocks (no header, footer or section) on one background}, offer {eyebrow, title, oldPrice, price, label, href, color}, testimonial {quote, author, stars 0 to 5}, event {date YYYY-MM-DD, title, details, location, calendar: adds an add-to-calendar link, display: card|poster (big date)}, coupon {title, note, code}, facts {items: 2 to 4 of {value, label}}, details {rows: 1 to 8 of {label, value}}, rating {note, href (each score n links to href with score=n), max: 5}, signature {name, role}, gallery {items: 2 to 3 of {src, alt, caption}}, video {url (https; YouTube and Vimeo get their preview picture by themselves), src (own preview picture), caption}, social {links: 1 to 8 of {network: facebook|instagram|linkedin|youtube|xing|tiktok|whatsapp|website, href}, align}, divider, spacer {size: small|medium|large}, footer {text} (always last; the server adds the company name, address and the unsubscribe link, and appends one when missing). Rich text (html fields, footer.text) allows p, br, strong, em, u, a[href], ul, ol, li, h2 (heading paragraph), h3 (small uppercase line), data-align on p/h2/h3 and span with data-color (primary|accent|secondary|dark|muted) or data-size (small|large|huge|script). At most 60 blocks, section children included. Fields, written as {{name}}: {{greeting}}, {{firstName}}, {{lastName}}, {{fullName}}, {{email}}, {{contactCompany}}, {{unsubscribeUrl}}, {{organizationName}}, {{organizationAddress}}, {{brandLogo}}, {{brandPrimary}}, {{brandOnPrimary}}, {{brandAccent}}, {{brandOnAccent}}, {{brandSecondary}}, {{brandOnSecondary}}, {{brandDark}}, {{brandOnDark}}, {{brandLight}}. {{greeting}} is the German letter greeting from the CRM salutation (\"Sehr geehrte Frau Weber\", else \"Guten Tag\"); {{contactCompany}} the contact's company; {{organizationName}}, {{organizationAddress}} and {{brandLogo}} (logo image URL, empty without a logo) are the sender's; {{brand…}} are the brand colours as #rrggbb. GET /campaigns/newsletters/placeholders lists them with example values."
           },
           "name": {
             "example": "Winter-Check",
@@ -5034,6 +5034,9 @@
                 "project.delete",
                 "project.archive",
                 "project.restore",
+                "project_cost.create",
+                "project_cost.update",
+                "project_cost.delete",
                 "role.create",
                 "role.update",
                 "role.delete",
@@ -9152,6 +9155,25 @@
         },
         "type": "object"
       },
+      "LiftNewsletterSuppressionDto": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "maxLength": 254,
+            "type": "string"
+          },
+          "source": {
+            "description": "Where the new consent comes from, e.g. \"Telefonat 12.01.\" or \"Double-Opt-in Website\"",
+            "maxLength": 120,
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "source"
+        ],
+        "type": "object"
+      },
       "LineColumnDTO": {
         "properties": {
           "key": {
@@ -9519,6 +9541,14 @@
           "details": {
             "type": "string"
           },
+          "display": {
+            "description": "event: poster shows the date large",
+            "enum": [
+              "card",
+              "poster"
+            ],
+            "type": "string"
+          },
           "eyebrow": {
             "type": "string"
           },
@@ -9534,6 +9564,13 @@
           "id": {
             "example": "b1",
             "type": "string"
+          },
+          "items": {
+            "description": "facts: 2 to 4 of {value, label}; gallery: 2 to 3 of {src, alt, caption}",
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
           },
           "label": {
             "type": "string"
@@ -9552,7 +9589,19 @@
           "location": {
             "type": "string"
           },
+          "max": {
+            "description": "rating: always 5",
+            "enum": [
+              5
+            ],
+            "type": "number"
+          },
+          "name": {
+            "description": "signature: name in handwriting",
+            "type": "string"
+          },
           "note": {
+            "description": "header: line beside the logo; coupon, rating: plain text",
             "type": "string"
           },
           "oldPrice": {
@@ -9578,6 +9627,17 @@
             "description": "columns: rich text of the right column",
             "type": "string"
           },
+          "role": {
+            "description": "signature: role under the name",
+            "type": "string"
+          },
+          "rows": {
+            "description": "details: 1 to 8 of {label, value}",
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
           "side": {
             "description": "imageText: side of the picture",
             "enum": [
@@ -9587,8 +9647,11 @@
             "type": "string"
           },
           "size": {
-            "description": "heading: large|medium; spacer: small|medium|large",
+            "description": "heading: giant|poster|display|large|medium; spacer: small|medium|large",
             "enum": [
+              "giant",
+              "poster",
+              "display",
               "large",
               "medium",
               "small"
@@ -9610,6 +9673,13 @@
           "text": {
             "description": "heading: plain text",
             "type": "string"
+          },
+          "tiles": {
+            "description": "tiles: 2 to 3 of {background, eyebrow, title, text, label, href}",
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
           },
           "title": {
             "description": "offer, event, coupon: plain text",
@@ -9635,7 +9705,13 @@
               "event",
               "coupon",
               "video",
-              "social"
+              "social",
+              "tiles",
+              "facts",
+              "details",
+              "rating",
+              "signature",
+              "gallery"
             ],
             "type": "string"
           },
@@ -9646,7 +9722,9 @@
           "width": {
             "enum": [
               "full",
-              "medium"
+              "medium",
+              "small",
+              "bleed"
             ],
             "type": "string"
           }
@@ -9676,7 +9754,12 @@
               "light",
               "white",
               "mist",
-              "grey"
+              "grey",
+              "cream",
+              "sand",
+              "linen",
+              "stone",
+              "night"
             ],
             "nullable": true,
             "type": "string"
@@ -9704,6 +9787,71 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "NewsletterContactStatusListDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NewsletterContactStatusViewDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "NewsletterContactStatusViewDto": {
+        "properties": {
+          "changedAt": {
+            "description": "ISO time of the decision or the block",
+            "nullable": true,
+            "type": "string"
+          },
+          "contactId": {
+            "type": "number"
+          },
+          "newsletterId": {
+            "nullable": true,
+            "type": "number"
+          },
+          "newsletterName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "unsubscribed",
+              "bounced",
+              "complaint",
+              "manual"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "source": {
+            "description": "Where the recorded decision came from",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "description": "A block on the address wins over the recorded consent",
+            "enum": [
+              "granted",
+              "withdrawn",
+              "unsubscribed",
+              "excluded",
+              "none"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId",
+          "status"
+        ],
         "type": "object"
       },
       "NewsletterDesignDto": {
@@ -9745,6 +9893,141 @@
         },
         "required": [
           "url"
+        ],
+        "type": "object"
+      },
+      "NewsletterLibraryCategoryDto": {
+        "properties": {
+          "key": {
+            "enum": [
+              "season",
+              "event",
+              "offer",
+              "news",
+              "care"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "type": "object"
+      },
+      "NewsletterLibraryDto": {
+        "properties": {
+          "assetBase": {
+            "description": "Base URL of the library fonts and pictures for the caller's brand, without a trailing slash: <assetBase>/illustrations/<name>.png",
+            "type": "string"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/NewsletterLibraryCategoryDto"
+            },
+            "type": "array"
+          },
+          "styles": {
+            "items": {
+              "$ref": "#/components/schemas/NewsletterLibraryStyleDto"
+            },
+            "type": "array"
+          },
+          "templates": {
+            "items": {
+              "$ref": "#/components/schemas/NewsletterLibraryTemplateDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "styles",
+          "categories",
+          "templates",
+          "assetBase"
+        ],
+        "type": "object"
+      },
+      "NewsletterLibraryStyleDto": {
+        "properties": {
+          "key": {
+            "enum": [
+              "studio",
+              "weissraum",
+              "kontor",
+              "signal",
+              "werkstatt",
+              "leinen",
+              "bauakte",
+              "kanzlei"
+            ],
+            "type": "string"
+          },
+          "theme": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NewsletterThemeDto"
+              }
+            ],
+            "description": "Applied as theme = { ...design.theme, ...style.theme }"
+          }
+        },
+        "required": [
+          "key",
+          "theme"
+        ],
+        "type": "object"
+      },
+      "NewsletterLibraryTemplateDto": {
+        "properties": {
+          "category": {
+            "enum": [
+              "season",
+              "event",
+              "offer",
+              "news",
+              "care"
+            ],
+            "type": "string"
+          },
+          "design": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NewsletterDesignDto"
+              }
+            ],
+            "description": "Pictures as asset: references, resolved against assetBase"
+          },
+          "key": {
+            "example": "christmas",
+            "type": "string"
+          },
+          "preheader": {
+            "type": "string"
+          },
+          "style": {
+            "enum": [
+              "studio",
+              "weissraum",
+              "kontor",
+              "signal",
+              "werkstatt",
+              "leinen",
+              "bauakte",
+              "kanzlei"
+            ],
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "category",
+          "style",
+          "subject",
+          "preheader",
+          "design"
         ],
         "type": "object"
       },
@@ -10029,7 +10312,9 @@
               "SMTP_FAILED",
               "RECIPIENT_REFUSED",
               "CONNECTION_INACTIVE",
-              "FEATURE_OFF"
+              "FEATURE_OFF",
+              "BOUNCED",
+              "COMPLAINT"
             ],
             "nullable": true,
             "type": "string"
@@ -10085,6 +10370,126 @@
           "status",
           "tracksOpens",
           "openCount"
+        ],
+        "type": "object"
+      },
+      "NewsletterSuppressionCountsDto": {
+        "properties": {
+          "bounced": {
+            "type": "number"
+          },
+          "complaint": {
+            "type": "number"
+          },
+          "manual": {
+            "type": "number"
+          },
+          "unsubscribed": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "unsubscribed",
+          "bounced",
+          "complaint",
+          "manual"
+        ],
+        "type": "object"
+      },
+      "NewsletterSuppressionLiftDto": {
+        "properties": {
+          "contactsUpdated": {
+            "description": "Contacts with this address whose consent is now granted",
+            "type": "number"
+          },
+          "lifted": {
+            "enum": [
+              true
+            ],
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "lifted",
+          "contactsUpdated"
+        ],
+        "type": "object"
+      },
+      "NewsletterSuppressionPageDto": {
+        "properties": {
+          "counts": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NewsletterSuppressionCountsDto"
+              }
+            ],
+            "description": "Per reason, over the whole blocklist"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NewsletterSuppressionViewDto"
+            },
+            "type": "array"
+          },
+          "total": {
+            "description": "Rows matching search and reason",
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "counts"
+        ],
+        "type": "object"
+      },
+      "NewsletterSuppressionViewDto": {
+        "properties": {
+          "contactId": {
+            "description": "The first live CRM contact with this address",
+            "nullable": true,
+            "type": "number"
+          },
+          "contactName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "ISO time the address was blocked",
+            "type": "string"
+          },
+          "email": {
+            "description": "Lower-case address",
+            "type": "string"
+          },
+          "liftable": {
+            "description": "An unsubscribe or manual block may be lifted; a bounce or complaint not",
+            "type": "boolean"
+          },
+          "newsletterId": {
+            "description": "The newsletter the block came from (unsubscribe link)",
+            "nullable": true,
+            "type": "number"
+          },
+          "newsletterName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "unsubscribed",
+              "bounced",
+              "complaint",
+              "manual"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "reason",
+          "createdAt",
+          "liftable"
         ],
         "type": "object"
       },
@@ -10144,7 +10549,12 @@
               "light",
               "white",
               "mist",
-              "grey"
+              "grey",
+              "cream",
+              "sand",
+              "linen",
+              "stone",
+              "night"
             ],
             "type": "string"
           },
@@ -10170,7 +10580,14 @@
               "helvetica",
               "verdana",
               "trebuchet",
-              "georgia"
+              "georgia",
+              "inter",
+              "dmsans",
+              "manrope",
+              "spacegrotesk",
+              "bricolage",
+              "fraunces",
+              "playfair"
             ],
             "type": "string"
           },
@@ -10178,7 +10595,10 @@
             "enum": [
               "logoLeft",
               "logoCenter",
-              "band"
+              "band",
+              "chip",
+              "minimal",
+              "none"
             ],
             "type": "string"
           },
@@ -10189,7 +10609,41 @@
               "verdana",
               "trebuchet",
               "georgia",
+              "inter",
+              "dmsans",
+              "manrope",
+              "spacegrotesk",
+              "bricolage",
+              "fraunces",
+              "playfair",
               "same"
+            ],
+            "type": "string"
+          },
+          "layout": {
+            "description": "classic without it",
+            "enum": [
+              "classic",
+              "editorial"
+            ],
+            "type": "string"
+          },
+          "paper": {
+            "description": "The mail's own colour; white without it",
+            "enum": [
+              "primary",
+              "accent",
+              "secondary",
+              "dark",
+              "light",
+              "white",
+              "mist",
+              "grey",
+              "cream",
+              "sand",
+              "linen",
+              "stone",
+              "night"
             ],
             "type": "string"
           }
@@ -10279,8 +10733,16 @@
               "SMTP_FAILED",
               "RECIPIENT_REFUSED",
               "CONNECTION_INACTIVE",
-              "FEATURE_OFF"
+              "FEATURE_OFF",
+              "BOUNCED",
+              "COMPLAINT"
             ],
+            "nullable": true,
+            "type": "string"
+          },
+          "lastOpenedAt": {
+            "description": "The latest counted open, personal or anonymous",
+            "format": "date-time",
             "nullable": true,
             "type": "string"
           },
@@ -12693,6 +13155,25 @@
         },
         "type": "object"
       },
+      "QueryNewsletterContactStatusDto": {
+        "properties": {
+          "contactIds": {
+            "description": "CRM contact ids",
+            "items": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "number"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "contactIds"
+        ],
+        "type": "object"
+      },
       "QueryOrgPortfoliosDto": {
         "properties": {
           "assignedUserIds": {
@@ -13902,6 +14383,7 @@
           },
           "idempotencyKey": {
             "description": "Client-generated idempotency key to prevent duplicate messages on retry",
+            "maxLength": 64,
             "type": "string"
           },
           "liveDurationMinutes": {
@@ -16176,7 +16658,7 @@
                 "$ref": "#/components/schemas/NewsletterDesignDto"
               }
             ],
-            "description": "The mail as blocks; the server renders it into the HTML (600 px, mail-safe, brand colours) and keeps the newsletter in the visual editor. Send either design or html, not both. version 2 with a theme {font, headingFont, corners, buttonShape, header, background}; version 1 (no theme) still works. Each block has a unique id (lower-case letters, digits, dashes), a type and an optional style {background, image (sections only, https), space: none|small|medium|large, align: left|center, rounded, inset}. Colours are brand roles or neutrals: primary, accent, secondary, dark, light, white, mist, grey; text on a brand colour turns readable by itself. Types: header (logo or company name), heading {text, size: large|medium, align: left|center}, text {html}, image {src (https), alt, href|null, width: full|medium}, button {label, href, color: primary|accent|secondary|dark, align: left|center|full}, buttons {buttons: 2 to 3 of {label, href, color, variant: filled|outline}, align}, columns {left, right}, columns3 {columns: 3 of {src, alt, html}}, imageText {src, alt, href, html, side: left|right}, section {blocks: content blocks (no header, footer or section) on one background}, offer {eyebrow, title, oldPrice, price, label, href, color}, testimonial {quote, author, stars 0 to 5}, event {date YYYY-MM-DD, title, details, location, calendar: adds an add-to-calendar link}, coupon {title, note, code}, video {url (https; YouTube and Vimeo get their preview picture by themselves), src (own preview picture), caption}, social {links: 1 to 8 of {network: facebook|instagram|linkedin|youtube|xing|tiktok|whatsapp|website, href}, align}, divider, spacer {size: small|medium|large}, footer {text} (always last; the server adds the company name, address and the unsubscribe link, and appends one when missing). Rich text (html fields, footer.text) allows p, br, strong, em, u, a[href], ul, ol, li, h2 (heading paragraph), h3 (small uppercase line), data-align on p/h2/h3 and span with data-color (primary|accent|secondary|dark|muted) or data-size (small|large). At most 60 blocks, section children included. Fields, written as {{name}}: {{greeting}}, {{firstName}}, {{lastName}}, {{fullName}}, {{email}}, {{contactCompany}}, {{unsubscribeUrl}}, {{organizationName}}, {{organizationAddress}}, {{brandLogo}}, {{brandPrimary}}, {{brandOnPrimary}}, {{brandAccent}}, {{brandOnAccent}}, {{brandSecondary}}, {{brandOnSecondary}}, {{brandDark}}, {{brandOnDark}}, {{brandLight}}. {{greeting}} is the German letter greeting from the CRM salutation (\"Sehr geehrte Frau Weber\", else \"Guten Tag\"); {{contactCompany}} the contact's company; {{organizationName}}, {{organizationAddress}} and {{brandLogo}} (logo image URL, empty without a logo) are the sender's; {{brand…}} are the brand colours as #rrggbb. GET /campaigns/newsletters/placeholders lists them with example values."
+            "description": "The mail as blocks; the server renders it into the HTML (600 px, mail-safe, brand colours) and keeps the newsletter in the visual editor. Send either design or html, not both. version 2 with a theme {layout: classic|editorial (editorial: calm paper, large type, hairline rows, phone rules), font, headingFont, corners, buttonShape, header: logoLeft|logoCenter|band|chip|minimal|none (minimal: logo left, the header block's note right), background, paper (the mail's own colour)}; version 1 (no theme) still works. Fonts: arial, helvetica, verdana, trebuchet, georgia, inter, dmsans, manrope, spacegrotesk, bricolage, fraunces, playfair; the last seven are web fonts with a mail-safe fallback. Each block has a unique id (lower-case letters, digits, dashes), a type and an optional style {background, image (sections only, https or a library asset), space: none|small|medium|large, align: left|center, rounded, inset}. Pictures may be library assets written as asset:illustrations/<name>.png, asset:patterns/<name>.png or asset:photos/<name>.jpg (GET /campaigns/newsletters/library lists the templates that use them). Colours are brand roles, neutrals or papers: primary, accent, secondary, dark, light, white, mist, grey, cream, sand, linen, stone, night; text on a brand colour or the night paper turns readable by itself. Types: header {note (short line beside the logo, minimal header)}, heading {text (a line break stays), size: giant|poster|display|large|medium, align: left|center}, text {html}, image {src (https), alt, href|null, width: full|medium|small|bleed (edge to edge)}, tiles {tiles: 2 to 3 of {background, eyebrow, title, text, label, href}}, button {label, href, color: primary|accent|secondary|dark, align: left|center|full}, buttons {buttons: 2 to 3 of {label, href, color, variant: filled|outline}, align}, columns {left, right}, columns3 {columns: 3 of {src, alt, html}}, imageText {src, alt, href, html, side: left|right}, section {blocks: content blocks (no header, footer or section) on one background}, offer {eyebrow, title, oldPrice, price, label, href, color}, testimonial {quote, author, stars 0 to 5}, event {date YYYY-MM-DD, title, details, location, calendar: adds an add-to-calendar link, display: card|poster (big date)}, coupon {title, note, code}, facts {items: 2 to 4 of {value, label}}, details {rows: 1 to 8 of {label, value}}, rating {note, href (each score n links to href with score=n), max: 5}, signature {name, role}, gallery {items: 2 to 3 of {src, alt, caption}}, video {url (https; YouTube and Vimeo get their preview picture by themselves), src (own preview picture), caption}, social {links: 1 to 8 of {network: facebook|instagram|linkedin|youtube|xing|tiktok|whatsapp|website, href}, align}, divider, spacer {size: small|medium|large}, footer {text} (always last; the server adds the company name, address and the unsubscribe link, and appends one when missing). Rich text (html fields, footer.text) allows p, br, strong, em, u, a[href], ul, ol, li, h2 (heading paragraph), h3 (small uppercase line), data-align on p/h2/h3 and span with data-color (primary|accent|secondary|dark|muted) or data-size (small|large|huge|script). At most 60 blocks, section children included. Fields, written as {{name}}: {{greeting}}, {{firstName}}, {{lastName}}, {{fullName}}, {{email}}, {{contactCompany}}, {{unsubscribeUrl}}, {{organizationName}}, {{organizationAddress}}, {{brandLogo}}, {{brandPrimary}}, {{brandOnPrimary}}, {{brandAccent}}, {{brandOnAccent}}, {{brandSecondary}}, {{brandOnSecondary}}, {{brandDark}}, {{brandOnDark}}, {{brandLight}}. {{greeting}} is the German letter greeting from the CRM salutation (\"Sehr geehrte Frau Weber\", else \"Guten Tag\"); {{contactCompany}} the contact's company; {{organizationName}}, {{organizationAddress}} and {{brandLogo}} (logo image URL, empty without a logo) are the sender's; {{brand…}} are the brand colours as #rrggbb. GET /campaigns/newsletters/placeholders lists them with example values."
           },
           "fromName": {
             "description": "Sender name; the connection's name when empty",
@@ -23991,6 +24473,78 @@
         ]
       }
     },
+    "/api/v1/campaigns/newsletters/contact-status": {
+      "post": {
+        "operationId": "NewslettersController_contactStatus",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueryNewsletterContactStatusDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/NewsletterContactStatusListDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "The newsletter status of up to 500 CRM contacts: consent, unsubscribe or block",
+        "tags": [
+          "Newsletter",
+          "Newsletter"
+        ]
+      }
+    },
     "/api/v1/campaigns/newsletters/images": {
       "post": {
         "operationId": "NewslettersController_uploadImage",
@@ -24072,6 +24626,68 @@
         ]
       }
     },
+    "/api/v1/campaigns/newsletters/library": {
+      "get": {
+        "operationId": "NewslettersController_getLibrary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/NewsletterLibraryDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "The template library: 8 styles, the categories and 30 templates in the brand, with the asset base of the caller's brand",
+        "tags": [
+          "Newsletter",
+          "Newsletter"
+        ]
+      }
+    },
     "/api/v1/campaigns/newsletters/placeholders": {
       "get": {
         "operationId": "NewslettersController_placeholders",
@@ -24131,6 +24747,186 @@
           }
         ],
         "summary": "Every field a newsletter may use as {{name}}, with example values",
+        "tags": [
+          "Newsletter",
+          "Newsletter"
+        ]
+      }
+    },
+    "/api/v1/campaigns/newsletters/suppressions": {
+      "get": {
+        "operationId": "NewslettersController_suppressions",
+        "parameters": [
+          {
+            "description": "Part of the address or the contact name",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "reason",
+            "required": false,
+            "schema": {
+              "enum": [
+                "unsubscribed",
+                "bounced",
+                "complaint",
+                "manual"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/NewsletterSuppressionPageDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Addresses never mailed again (unsubscribed, bounced, complaint, manual), newest first, with counts per reason",
+        "tags": [
+          "Newsletter",
+          "Newsletter"
+        ]
+      }
+    },
+    "/api/v1/campaigns/newsletters/suppressions/lift": {
+      "post": {
+        "operationId": "NewslettersController_liftSuppression",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiftNewsletterSuppressionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/NewsletterSuppressionLiftDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Take an unsubscribed or manually blocked address off the blocklist and record consent with its source",
         "tags": [
           "Newsletter",
           "Newsletter"
@@ -24854,6 +25650,35 @@
                 "skipped",
                 "unsubscribed",
                 "opened"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Without it, in the order the recipients were taken",
+            "in": "query",
+            "name": "sortBy",
+            "required": false,
+            "schema": {
+              "enum": [
+                "email",
+                "status",
+                "sentAt",
+                "openedAt"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Empty values come last either way",
+            "in": "query",
+            "name": "sortDir",
+            "required": false,
+            "schema": {
+              "default": "asc",
+              "enum": [
+                "asc",
+                "desc"
               ],
               "type": "string"
             }
@@ -47675,6 +48500,15 @@
         "operationId": "NxTasksController_searchTasks",
         "parameters": [
           {
+            "description": "Only tasks on this board",
+            "in": "query",
+            "name": "boardId",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
             "description": "Only tasks on the board of this project",
             "in": "query",
             "name": "projectId",
@@ -47715,14 +48549,6 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "boardId",
-            "required": false,
-            "schema": {
-              "type": "number"
             }
           },
           {
