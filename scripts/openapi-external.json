@@ -444,6 +444,23 @@
         },
         "type": "object"
       },
+      "ArchiveRecordsDto": {
+        "properties": {
+          "ids": {
+            "description": "The records to change, all or none",
+            "items": {
+              "minimum": 1,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "type": "object"
+      },
       "AssignTaskToColumnDto": {
         "properties": {
           "columnId": {
@@ -2830,6 +2847,83 @@
         ],
         "type": "object"
       },
+      "CreateFormDto": {
+        "properties": {
+          "form": {
+            "additionalProperties": true,
+            "description": "The form in the exchange format of the form builder: name and sections with their fields. Field types: text, textarea, number, date, checkbox, radio, select, table, image, signature.",
+            "example": {
+              "name": "Rückruf",
+              "sections": [
+                {
+                  "fields": [
+                    {
+                      "label": "Name",
+                      "required": true,
+                      "type": "text",
+                      "varName": "name"
+                    },
+                    {
+                      "label": "Telefon",
+                      "type": "text",
+                      "varName": "telefon"
+                    },
+                    {
+                      "label": "Thema",
+                      "options": [
+                        "Dach",
+                        "Keller"
+                      ],
+                      "type": "select",
+                      "varName": "thema"
+                    }
+                  ],
+                  "title": "Kontakt"
+                }
+              ]
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "form"
+        ],
+        "type": "object"
+      },
+      "CreateFormLinkDto": {
+        "properties": {
+          "expiresAt": {
+            "description": "No answers are taken after this moment",
+            "format": "date-time",
+            "type": "string"
+          },
+          "maxSubmissions": {
+            "description": "The link closes after this many answers",
+            "minimum": 1,
+            "type": "number"
+          },
+          "message": {
+            "description": "Shown above the form",
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "name": {
+            "description": "What the link is for; only your organisation sees it",
+            "maxLength": 80,
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "requireEmail": {
+            "description": "Ask everybody for their e-mail address",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
       "CreateGroupConversationDto": {
         "properties": {
           "memberUserIds": {
@@ -3543,6 +3637,16 @@
       },
       "CreateNewsletterDto": {
         "properties": {
+          "audienceKind": {
+            "default": "all",
+            "description": "Contacts, companies (their own address) or both; an address both carry gets the mail once",
+            "enum": [
+              "all",
+              "contacts",
+              "companies"
+            ],
+            "type": "string"
+          },
           "connectionId": {
             "description": "Id of one of the caller's own active SMTP mail connections (GET /mailing/connections)",
             "minimum": 1,
@@ -3554,7 +3658,7 @@
                 "$ref": "#/components/schemas/NewsletterDesignDto"
               }
             ],
-            "description": "The mail as blocks; the server renders it into the HTML (600 px, mail-safe, brand colours) and keeps the newsletter in the visual editor. Send either design or html, not both. version 2 with a theme {layout: classic|editorial (editorial: calm paper, large type, hairline rows, phone rules), font, headingFont, corners, buttonShape, header: logoLeft|logoCenter|band|chip|minimal|none (minimal: logo left, the header block's note right), background, paper (the mail's own colour)}; version 1 (no theme) still works. Fonts: arial, helvetica, verdana, trebuchet, georgia, inter, dmsans, manrope, spacegrotesk, bricolage, fraunces, playfair; the last seven are web fonts with a mail-safe fallback. Each block has a unique id (lower-case letters, digits, dashes), a type and an optional style {background, image (sections only, https or a library asset), space: none|small|medium|large, align: left|center, rounded, inset}. Pictures may be library assets written as asset:illustrations/<name>.png, asset:patterns/<name>.png or asset:photos/<name>.jpg (GET /campaigns/newsletters/library lists the templates that use them). Colours are brand roles, neutrals or papers: primary, accent, secondary, dark, light, white, mist, grey, cream, sand, linen, stone, night; text on a brand colour or the night paper turns readable by itself. Types: header {note (short line beside the logo, minimal header)}, heading {text (a line break stays), size: giant|poster|display|large|medium, align: left|center}, text {html}, image {src (https), alt, href|null, width: full|medium|small|bleed (edge to edge)}, tiles {tiles: 2 to 3 of {background, eyebrow, title, text, label, href}}, button {label, href, color: primary|accent|secondary|dark, align: left|center|full}, buttons {buttons: 2 to 3 of {label, href, color, variant: filled|outline}, align}, columns {left, right}, columns3 {columns: 3 of {src, alt, html}}, imageText {src, alt, href, html, side: left|right}, section {blocks: content blocks (no header, footer or section) on one background}, offer {eyebrow, title, oldPrice, price, label, href, color}, testimonial {quote, author, stars 0 to 5}, event {date YYYY-MM-DD, title, details, location, calendar: adds an add-to-calendar link, display: card|poster (big date)}, coupon {title, note, code}, facts {items: 2 to 4 of {value, label}}, details {rows: 1 to 8 of {label, value}}, rating {note, href (each score n links to href with score=n), max: 5}, signature {name, role}, gallery {items: 2 to 3 of {src, alt, caption}}, video {url (https; YouTube and Vimeo get their preview picture by themselves), src (own preview picture), caption}, social {links: 1 to 8 of {network: facebook|instagram|linkedin|youtube|xing|tiktok|whatsapp|website, href}, align}, divider, spacer {size: small|medium|large}, footer {text} (always last; the server adds the company name, address and the unsubscribe link, and appends one when missing). Rich text (html fields, footer.text) allows p, br, strong, em, u, a[href], ul, ol, li, h2 (heading paragraph), h3 (small uppercase line), data-align on p/h2/h3 and span with data-color (primary|accent|secondary|dark|muted) or data-size (small|large|huge|script). At most 60 blocks, section children included. Fields, written as {{name}}: {{greeting}}, {{firstName}}, {{lastName}}, {{fullName}}, {{email}}, {{contactCompany}}, {{unsubscribeUrl}}, {{organizationName}}, {{organizationAddress}}, {{brandLogo}}, {{brandPrimary}}, {{brandOnPrimary}}, {{brandAccent}}, {{brandOnAccent}}, {{brandSecondary}}, {{brandOnSecondary}}, {{brandDark}}, {{brandOnDark}}, {{brandLight}}. {{greeting}} is the German letter greeting from the CRM salutation (\"Sehr geehrte Frau Weber\", else \"Guten Tag\"); {{contactCompany}} the contact's company; {{organizationName}}, {{organizationAddress}} and {{brandLogo}} (logo image URL, empty without a logo) are the sender's; {{brand…}} are the brand colours as #rrggbb. GET /campaigns/newsletters/placeholders lists them with example values."
+            "description": "The mail as blocks; the server renders it into the HTML (600 px, mail-safe, brand colours) and keeps the newsletter in the visual editor. Send either design or html, not both. version 2 with a theme {layout: classic|editorial (editorial: calm paper, large type, hairline rows, phone rules), font, headingFont, corners, buttonShape, header: logoLeft|logoCenter|band|chip|minimal|none (minimal: logo left, the header block's note right), background, paper (the mail's own colour)}; version 1 (no theme) still works. Fonts: arial, helvetica, verdana, trebuchet, georgia, inter, dmsans, manrope, spacegrotesk, bricolage, fraunces, playfair; the last seven are web fonts with a mail-safe fallback. Each block has a unique id (lower-case letters, digits, dashes), a type and an optional style {background, image (sections only, https or a library asset), space: none|small|medium|large, align: left|center, rounded, inset}. Pictures may be library assets written as asset:illustrations/<name>.png, asset:patterns/<name>.png or asset:photos/<name>.jpg (GET /campaigns/newsletters/library lists the templates that use them). Colours are brand roles, neutrals or papers: primary, accent, secondary, dark, light, white, mist, grey, cream, sand, linen, stone, night; text on a brand colour or the night paper turns readable by itself. Types: header {note (short line beside the logo, minimal header)}, heading {text (a line break stays), size: giant|poster|display|large|medium, align: left|center}, text {html}, image {src (https), alt, href|null, width: full|medium|small|bleed (edge to edge)}, tiles {tiles: 2 to 3 of {background, eyebrow, title, text, label, href}}, button {label, href, color: primary|accent|secondary|dark, align: left|center|full}, buttons {buttons: 2 to 3 of {label, href, color, variant: filled|outline}, align}, columns {left, right}, columns3 {columns: 3 of {src, alt, html}}, imageText {src, alt, href, html, side: left|right}, section {blocks: content blocks (no header, footer or section) on one background}, offer {eyebrow, title, oldPrice, price, label, href, color}, testimonial {quote, author, stars 0 to 5}, event {date YYYY-MM-DD, title, details, location, calendar: adds an add-to-calendar link, display: card|poster (big date)}, coupon {title, note, code}, facts {items: 2 to 4 of {value, label}}, details {rows: 1 to 8 of {label, value}}, rating {note, href (each score n links to href with score=n), max: 5}, signature {name, role}, gallery {items: 2 to 3 of {src, alt, caption}}, video {url (https; YouTube and Vimeo get their preview picture by themselves), src (own preview picture), caption}, social {links: 1 to 8 of {network: facebook|instagram|linkedin|youtube|xing|tiktok|whatsapp|website, href}, align}, divider, spacer {size: small|medium|large}, footer {text} (always last; the server adds the company name, address and the unsubscribe link, and appends one when missing). Rich text (html fields, footer.text) allows p, br, strong, em, u, a[href], ul, ol, li, h2 (heading paragraph), h3 (small uppercase line), data-align on p/h2/h3 and span with data-color (primary|accent|secondary|dark|muted) or data-size (small|large|huge|script). At most 60 blocks, section children included. Fields, written as {{name}}: {{greeting}}, {{firstName}}, {{lastName}}, {{fullName}}, {{email}}, {{contactCompany}}, {{unsubscribeUrl}}, {{organizationName}}, {{organizationAddress}}, {{brandLogo}}, {{brandPrimary}}, {{brandOnPrimary}}, {{brandAccent}}, {{brandOnAccent}}, {{brandSecondary}}, {{brandOnSecondary}}, {{brandDark}}, {{brandOnDark}}, {{brandLight}}. {{greeting}} is the German greeting that fits the recipient (\"Sehr geehrte Frau Weber\", \"Sehr geehrte Familie Müller\", \"Guten Tag Weber Bau GmbH\", else \"Guten Tag\"); {{contactCompany}} the contact's company; {{organizationName}}, {{organizationAddress}} and {{brandLogo}} (logo image URL, empty without a logo) are the sender's; {{brand…}} are the brand colours as #rrggbb. GET /campaigns/newsletters/placeholders lists them with example values."
           },
           "fromName": {
             "description": "Sender name; the connection's name when empty",
@@ -3562,12 +3666,12 @@
             "type": "string"
           },
           "html": {
-            "description": "Full HTML of the mail (inline styles, <style> in <head>, tables, images by https URL). Prefer `design`, which the server turns into mail-safe HTML in the brand colours. Fields, written as {{name}}: {{greeting}}, {{firstName}}, {{lastName}}, {{fullName}}, {{email}}, {{contactCompany}}, {{unsubscribeUrl}}, {{organizationName}}, {{organizationAddress}}, {{brandLogo}}, {{brandPrimary}}, {{brandOnPrimary}}, {{brandAccent}}, {{brandOnAccent}}, {{brandSecondary}}, {{brandOnSecondary}}, {{brandDark}}, {{brandOnDark}}, {{brandLight}}. {{greeting}} is the German letter greeting from the CRM salutation (\"Sehr geehrte Frau Weber\", else \"Guten Tag\"); {{contactCompany}} the contact's company; {{organizationName}}, {{organizationAddress}} and {{brandLogo}} (logo image URL, empty without a logo) are the sender's; {{brand…}} are the brand colours as #rrggbb. GET /campaigns/newsletters/placeholders lists them with example values. A link to {{unsubscribeUrl}} is required before sending. Scripts, forms and frames are removed. Setting html switches the newsletter to the HTML editor.",
+            "description": "Full HTML of the mail (inline styles, <style> in <head>, tables, images by https URL). Prefer `design`, which the server turns into mail-safe HTML in the brand colours. Fields, written as {{name}}: {{greeting}}, {{firstName}}, {{lastName}}, {{fullName}}, {{email}}, {{contactCompany}}, {{unsubscribeUrl}}, {{organizationName}}, {{organizationAddress}}, {{brandLogo}}, {{brandPrimary}}, {{brandOnPrimary}}, {{brandAccent}}, {{brandOnAccent}}, {{brandSecondary}}, {{brandOnSecondary}}, {{brandDark}}, {{brandOnDark}}, {{brandLight}}. {{greeting}} is the German greeting that fits the recipient (\"Sehr geehrte Frau Weber\", \"Sehr geehrte Familie Müller\", \"Guten Tag Weber Bau GmbH\", else \"Guten Tag\"); {{contactCompany}} the contact's company; {{organizationName}}, {{organizationAddress}} and {{brandLogo}} (logo image URL, empty without a logo) are the sender's; {{brand…}} are the brand colours as #rrggbb. GET /campaigns/newsletters/placeholders lists them with example values. A link to {{unsubscribeUrl}} is required before sending. Scripts, forms and frames are removed. Setting html switches the newsletter to the HTML editor.",
             "maxLength": 524288,
             "type": "string"
           },
           "includeWithoutConsent": {
-            "description": "Also contacts without a recorded consent decision (existing customers, § 7 Abs. 3 UWG). Withdrawn consent and unsubscribed addresses are never included.",
+            "description": "Also contacts and companies without a recorded consent decision (existing customers, § 7 Abs. 3 UWG). Withdrawn consent and unsubscribed addresses are never included.",
             "type": "boolean"
           },
           "name": {
@@ -3611,7 +3715,7 @@
                 "$ref": "#/components/schemas/NewsletterDesignDto"
               }
             ],
-            "description": "The mail as blocks; the server renders it into the HTML (600 px, mail-safe, brand colours) and keeps the newsletter in the visual editor. Send either design or html, not both. version 2 with a theme {layout: classic|editorial (editorial: calm paper, large type, hairline rows, phone rules), font, headingFont, corners, buttonShape, header: logoLeft|logoCenter|band|chip|minimal|none (minimal: logo left, the header block's note right), background, paper (the mail's own colour)}; version 1 (no theme) still works. Fonts: arial, helvetica, verdana, trebuchet, georgia, inter, dmsans, manrope, spacegrotesk, bricolage, fraunces, playfair; the last seven are web fonts with a mail-safe fallback. Each block has a unique id (lower-case letters, digits, dashes), a type and an optional style {background, image (sections only, https or a library asset), space: none|small|medium|large, align: left|center, rounded, inset}. Pictures may be library assets written as asset:illustrations/<name>.png, asset:patterns/<name>.png or asset:photos/<name>.jpg (GET /campaigns/newsletters/library lists the templates that use them). Colours are brand roles, neutrals or papers: primary, accent, secondary, dark, light, white, mist, grey, cream, sand, linen, stone, night; text on a brand colour or the night paper turns readable by itself. Types: header {note (short line beside the logo, minimal header)}, heading {text (a line break stays), size: giant|poster|display|large|medium, align: left|center}, text {html}, image {src (https), alt, href|null, width: full|medium|small|bleed (edge to edge)}, tiles {tiles: 2 to 3 of {background, eyebrow, title, text, label, href}}, button {label, href, color: primary|accent|secondary|dark, align: left|center|full}, buttons {buttons: 2 to 3 of {label, href, color, variant: filled|outline}, align}, columns {left, right}, columns3 {columns: 3 of {src, alt, html}}, imageText {src, alt, href, html, side: left|right}, section {blocks: content blocks (no header, footer or section) on one background}, offer {eyebrow, title, oldPrice, price, label, href, color}, testimonial {quote, author, stars 0 to 5}, event {date YYYY-MM-DD, title, details, location, calendar: adds an add-to-calendar link, display: card|poster (big date)}, coupon {title, note, code}, facts {items: 2 to 4 of {value, label}}, details {rows: 1 to 8 of {label, value}}, rating {note, href (each score n links to href with score=n), max: 5}, signature {name, role}, gallery {items: 2 to 3 of {src, alt, caption}}, video {url (https; YouTube and Vimeo get their preview picture by themselves), src (own preview picture), caption}, social {links: 1 to 8 of {network: facebook|instagram|linkedin|youtube|xing|tiktok|whatsapp|website, href}, align}, divider, spacer {size: small|medium|large}, footer {text} (always last; the server adds the company name, address and the unsubscribe link, and appends one when missing). Rich text (html fields, footer.text) allows p, br, strong, em, u, a[href], ul, ol, li, h2 (heading paragraph), h3 (small uppercase line), data-align on p/h2/h3 and span with data-color (primary|accent|secondary|dark|muted) or data-size (small|large|huge|script). At most 60 blocks, section children included. Fields, written as {{name}}: {{greeting}}, {{firstName}}, {{lastName}}, {{fullName}}, {{email}}, {{contactCompany}}, {{unsubscribeUrl}}, {{organizationName}}, {{organizationAddress}}, {{brandLogo}}, {{brandPrimary}}, {{brandOnPrimary}}, {{brandAccent}}, {{brandOnAccent}}, {{brandSecondary}}, {{brandOnSecondary}}, {{brandDark}}, {{brandOnDark}}, {{brandLight}}. {{greeting}} is the German letter greeting from the CRM salutation (\"Sehr geehrte Frau Weber\", else \"Guten Tag\"); {{contactCompany}} the contact's company; {{organizationName}}, {{organizationAddress}} and {{brandLogo}} (logo image URL, empty without a logo) are the sender's; {{brand…}} are the brand colours as #rrggbb. GET /campaigns/newsletters/placeholders lists them with example values."
+            "description": "The mail as blocks; the server renders it into the HTML (600 px, mail-safe, brand colours) and keeps the newsletter in the visual editor. Send either design or html, not both. version 2 with a theme {layout: classic|editorial (editorial: calm paper, large type, hairline rows, phone rules), font, headingFont, corners, buttonShape, header: logoLeft|logoCenter|band|chip|minimal|none (minimal: logo left, the header block's note right), background, paper (the mail's own colour)}; version 1 (no theme) still works. Fonts: arial, helvetica, verdana, trebuchet, georgia, inter, dmsans, manrope, spacegrotesk, bricolage, fraunces, playfair; the last seven are web fonts with a mail-safe fallback. Each block has a unique id (lower-case letters, digits, dashes), a type and an optional style {background, image (sections only, https or a library asset), space: none|small|medium|large, align: left|center, rounded, inset}. Pictures may be library assets written as asset:illustrations/<name>.png, asset:patterns/<name>.png or asset:photos/<name>.jpg (GET /campaigns/newsletters/library lists the templates that use them). Colours are brand roles, neutrals or papers: primary, accent, secondary, dark, light, white, mist, grey, cream, sand, linen, stone, night; text on a brand colour or the night paper turns readable by itself. Types: header {note (short line beside the logo, minimal header)}, heading {text (a line break stays), size: giant|poster|display|large|medium, align: left|center}, text {html}, image {src (https), alt, href|null, width: full|medium|small|bleed (edge to edge)}, tiles {tiles: 2 to 3 of {background, eyebrow, title, text, label, href}}, button {label, href, color: primary|accent|secondary|dark, align: left|center|full}, buttons {buttons: 2 to 3 of {label, href, color, variant: filled|outline}, align}, columns {left, right}, columns3 {columns: 3 of {src, alt, html}}, imageText {src, alt, href, html, side: left|right}, section {blocks: content blocks (no header, footer or section) on one background}, offer {eyebrow, title, oldPrice, price, label, href, color}, testimonial {quote, author, stars 0 to 5}, event {date YYYY-MM-DD, title, details, location, calendar: adds an add-to-calendar link, display: card|poster (big date)}, coupon {title, note, code}, facts {items: 2 to 4 of {value, label}}, details {rows: 1 to 8 of {label, value}}, rating {note, href (each score n links to href with score=n), max: 5}, signature {name, role}, gallery {items: 2 to 3 of {src, alt, caption}}, video {url (https; YouTube and Vimeo get their preview picture by themselves), src (own preview picture), caption}, social {links: 1 to 8 of {network: facebook|instagram|linkedin|youtube|xing|tiktok|whatsapp|website, href}, align}, divider, spacer {size: small|medium|large}, footer {text} (always last; the server adds the company name, address and the unsubscribe link, and appends one when missing). Rich text (html fields, footer.text) allows p, br, strong, em, u, a[href], ul, ol, li, h2 (heading paragraph), h3 (small uppercase line), data-align on p/h2/h3 and span with data-color (primary|accent|secondary|dark|muted) or data-size (small|large|huge|script). At most 60 blocks, section children included. Fields, written as {{name}}: {{greeting}}, {{firstName}}, {{lastName}}, {{fullName}}, {{email}}, {{contactCompany}}, {{unsubscribeUrl}}, {{organizationName}}, {{organizationAddress}}, {{brandLogo}}, {{brandPrimary}}, {{brandOnPrimary}}, {{brandAccent}}, {{brandOnAccent}}, {{brandSecondary}}, {{brandOnSecondary}}, {{brandDark}}, {{brandOnDark}}, {{brandLight}}. {{greeting}} is the German greeting that fits the recipient (\"Sehr geehrte Frau Weber\", \"Sehr geehrte Familie Müller\", \"Guten Tag Weber Bau GmbH\", else \"Guten Tag\"); {{contactCompany}} the contact's company; {{organizationName}}, {{organizationAddress}} and {{brandLogo}} (logo image URL, empty without a logo) are the sender's; {{brand…}} are the brand colours as #rrggbb. GET /campaigns/newsletters/placeholders lists them with example values."
           },
           "name": {
             "example": "Winter-Check",
@@ -5089,6 +5193,29 @@
         "required": [
           "url",
           "events"
+        ],
+        "type": "object"
+      },
+      "CreatedFormDto": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "warnings": {
+            "description": "What was adjusted while creating the form",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "warnings"
         ],
         "type": "object"
       },
@@ -6977,6 +7104,10 @@
             "nullable": true,
             "type": "number"
           },
+          "archived": {
+            "description": "true lists the archived records instead of the active ones",
+            "type": "boolean"
+          },
           "articleNumber": {
             "type": "string"
           },
@@ -7909,6 +8040,10 @@
       },
       "ExportPortfoliosDto": {
         "properties": {
+          "archived": {
+            "description": "true lists the archived records instead of the active ones",
+            "type": "boolean"
+          },
           "assignedUserIds": {
             "items": {
               "type": "number"
@@ -8157,6 +8292,110 @@
         ],
         "type": "object"
       },
+      "FormDetailDto": {
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "fields": {
+            "description": "Fields that take an answer over the API",
+            "items": {
+              "$ref": "#/components/schemas/FormFieldDto"
+            },
+            "type": "array"
+          },
+          "folder": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "fields"
+        ],
+        "type": "object"
+      },
+      "FormDto": {
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "folder": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "FormFieldColumnDto": {
+        "properties": {
+          "header": {
+            "type": "string"
+          },
+          "varName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "header",
+          "varName"
+        ],
+        "type": "object"
+      },
+      "FormFieldDto": {
+        "properties": {
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/FormFieldColumnDto"
+            },
+            "type": "array"
+          },
+          "label": {
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/FormFieldOptionDto"
+            },
+            "type": "array"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "section": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "varName": {
+            "description": "Key of the field in `answers`",
+            "type": "string"
+          }
+        },
+        "required": [
+          "varName",
+          "label",
+          "type",
+          "required"
+        ],
+        "type": "object"
+      },
       "FormFieldItemDto": {
         "properties": {
           "description": {
@@ -8210,6 +8449,21 @@
         ],
         "type": "object"
       },
+      "FormFieldOptionDto": {
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "type": "object"
+      },
       "FormFieldValueDto": {
         "properties": {
           "fieldId": {
@@ -8252,6 +8506,221 @@
         ],
         "type": "object"
       },
+      "FormLinkDto": {
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "hasPassword": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "maxSubmissions": {
+            "nullable": true,
+            "type": "number"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "requireEmail": {
+            "type": "boolean"
+          },
+          "submissionCount": {
+            "type": "number"
+          },
+          "url": {
+            "description": "Address of the public form",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "name",
+          "active",
+          "submissionCount",
+          "maxSubmissions",
+          "expiresAt",
+          "requireEmail",
+          "hasPassword",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "FormSubmissionAnswerDto": {
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "section": {
+            "type": "string"
+          },
+          "value": {
+            "description": "The answer as text, with labels instead of stored values",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "type": "object"
+      },
+      "FormSubmissionContactDto": {
+        "properties": {
+          "company": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "FormSubmissionDetailDto": {
+        "properties": {
+          "answers": {
+            "description": "Every other answer; photos and signatures are only counted",
+            "items": {
+              "$ref": "#/components/schemas/FormSubmissionAnswerDto"
+            },
+            "type": "array"
+          },
+          "contact": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FormSubmissionContactDto"
+              }
+            ],
+            "description": "Contact details, as matched in the form",
+            "nullable": true,
+            "type": "object"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "formId": {
+            "type": "string"
+          },
+          "formName": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "source": {
+            "description": "public_link, internal or api",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "submitterEmail": {
+            "nullable": true,
+            "type": "string"
+          },
+          "submitterName": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "formId",
+          "formName",
+          "status",
+          "source",
+          "submitterName",
+          "submitterEmail",
+          "createdAt",
+          "contact",
+          "answers"
+        ],
+        "type": "object"
+      },
+      "FormSubmissionDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "formId": {
+            "type": "string"
+          },
+          "formName": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "source": {
+            "description": "public_link, internal or api",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "submitterEmail": {
+            "nullable": true,
+            "type": "string"
+          },
+          "submitterName": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "formId",
+          "formName",
+          "status",
+          "source",
+          "submitterName",
+          "submitterEmail",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "FormSubmissionsDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FormSubmissionDto"
+            },
+            "type": "array"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object"
+      },
       "GetDealsFilterDto": {
         "properties": {
           "actualCloseDateEnd": {
@@ -8259,6 +8728,10 @@
           },
           "actualCloseDateStart": {
             "type": "string"
+          },
+          "archived": {
+            "description": "true lists the archived records instead of the active ones",
+            "type": "boolean"
           },
           "assigneeIds": {
             "items": {
@@ -9461,11 +9934,15 @@
             "type": "number"
           },
           "withConsent": {
-            "description": "Contacts in the selection with consent granted",
+            "description": "Addresses in the selection with consent granted",
+            "type": "number"
+          },
+          "withoutAddress": {
+            "description": "Contacts and companies in the selection without a usable e-mail address",
             "type": "number"
           },
           "withoutConsent": {
-            "description": "Contacts in the selection without a recorded decision",
+            "description": "Addresses in the selection without a recorded decision",
             "type": "number"
           }
         },
@@ -9473,7 +9950,8 @@
           "count",
           "withConsent",
           "withoutConsent",
-          "excluded"
+          "excluded",
+          "withoutAddress"
         ],
         "type": "object"
       },
@@ -9810,8 +10288,25 @@
             "nullable": true,
             "type": "string"
           },
-          "contactId": {
+          "companyId": {
+            "description": "Set instead of contactId for a company",
+            "nullable": true,
             "type": "number"
+          },
+          "contactId": {
+            "nullable": true,
+            "type": "number"
+          },
+          "crmBlock": {
+            "description": "Why the CRM keeps the record out of every newsletter: its status, its tag, a blocked company of the person, or a blocked record with the same address",
+            "enum": [
+              "status",
+              "tag",
+              "company",
+              "address"
+            ],
+            "nullable": true,
+            "type": "string"
           },
           "newsletterId": {
             "nullable": true,
@@ -9849,7 +10344,6 @@
           }
         },
         "required": [
-          "contactId",
           "status"
         ],
         "type": "object"
@@ -10034,6 +10528,7 @@
       "NewsletterMemberCountsDto": {
         "properties": {
           "all": {
+            "description": "Distinct addresses",
             "type": "number"
           },
           "excluded": {
@@ -10045,6 +10540,10 @@
           "withConsent": {
             "type": "number"
           },
+          "withoutAddress": {
+            "description": "Contacts and companies without a usable address, not part of all",
+            "type": "number"
+          },
           "withoutConsent": {
             "type": "number"
           }
@@ -10054,7 +10553,8 @@
           "receives",
           "withConsent",
           "withoutConsent",
-          "excluded"
+          "excluded",
+          "withoutAddress"
         ],
         "type": "object"
       },
@@ -10096,6 +10596,15 @@
       },
       "NewsletterMemberViewDto": {
         "properties": {
+          "companyId": {
+            "description": "Set instead of contactId when the address is the company's own",
+            "nullable": true,
+            "type": "number"
+          },
+          "companyName": {
+            "description": "The company itself, or the contact's company",
+            "type": "string"
+          },
           "consent": {
             "enum": [
               "granted",
@@ -10105,9 +10614,22 @@
             "type": "string"
           },
           "contactId": {
+            "nullable": true,
             "type": "number"
           },
+          "crmBlock": {
+            "description": "Why the CRM keeps the record out of every newsletter: its status, its tag, a blocked company of the person, or a blocked record with the same address",
+            "enum": [
+              "status",
+              "tag",
+              "company",
+              "address"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
           "email": {
+            "description": "Empty for a row of the filter withoutAddress",
             "type": "string"
           },
           "firstName": {
@@ -10133,10 +10655,10 @@
           }
         },
         "required": [
-          "contactId",
           "email",
           "firstName",
           "lastName",
+          "companyName",
           "receives"
         ],
         "type": "object"
@@ -10170,6 +10692,11 @@
       },
       "NewsletterPreviewDto": {
         "properties": {
+          "companyId": {
+            "description": "Set instead when a company filled them",
+            "nullable": true,
+            "type": "number"
+          },
           "contactId": {
             "description": "The contact whose data filled the placeholders",
             "nullable": true,
@@ -10286,6 +10813,15 @@
       },
       "NewsletterRecipientViewDto": {
         "properties": {
+          "companyId": {
+            "description": "Set instead of contactId when the address is the company's own",
+            "nullable": true,
+            "type": "number"
+          },
+          "companyName": {
+            "description": "The company itself, or the contact's company",
+            "type": "string"
+          },
           "contactId": {
             "nullable": true,
             "type": "number"
@@ -10353,7 +10889,7 @@
             "type": "string"
           },
           "tracksOpens": {
-            "description": "Opens count for this person: the contact had consented when the send started",
+            "description": "Opens count for this recipient: consent was on record when the send started",
             "type": "boolean"
           },
           "unsubscribedAt": {
@@ -10367,6 +10903,7 @@
           "email",
           "firstName",
           "lastName",
+          "companyName",
           "status",
           "tracksOpens",
           "openCount"
@@ -10398,6 +10935,10 @@
       },
       "NewsletterSuppressionLiftDto": {
         "properties": {
+          "companiesUpdated": {
+            "description": "Companies with this address whose consent is now granted",
+            "type": "number"
+          },
           "contactsUpdated": {
             "description": "Contacts with this address whose consent is now granted",
             "type": "number"
@@ -10411,7 +10952,8 @@
         },
         "required": [
           "lifted",
-          "contactsUpdated"
+          "contactsUpdated",
+          "companiesUpdated"
         ],
         "type": "object"
       },
@@ -10445,6 +10987,15 @@
       },
       "NewsletterSuppressionViewDto": {
         "properties": {
+          "companyId": {
+            "description": "The first live CRM company with this address",
+            "nullable": true,
+            "type": "number"
+          },
+          "companyName": {
+            "nullable": true,
+            "type": "string"
+          },
           "contactId": {
             "description": "The first live CRM contact with this address",
             "nullable": true,
@@ -10664,6 +11215,14 @@
             "description": "Opens of recipients without consent, every load counted, nobody named",
             "type": "number"
           },
+          "audienceKind": {
+            "enum": [
+              "all",
+              "contacts",
+              "companies"
+            ],
+            "type": "string"
+          },
           "connectionId": {
             "nullable": true,
             "type": "number"
@@ -10812,6 +11371,7 @@
           "html",
           "editor",
           "tagIds",
+          "audienceKind",
           "includeWithoutConsent",
           "status",
           "recipientCount",
@@ -13157,8 +13717,19 @@
       },
       "QueryNewsletterContactStatusDto": {
         "properties": {
+          "companyIds": {
+            "description": "CRM company ids",
+            "items": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "number"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "type": "array"
+          },
           "contactIds": {
-            "description": "CRM contact ids",
+            "description": "CRM contact ids; required without companyIds",
             "items": {
               "maximum": 9007199254740991,
               "minimum": 1,
@@ -13169,13 +13740,14 @@
             "type": "array"
           }
         },
-        "required": [
-          "contactIds"
-        ],
         "type": "object"
       },
       "QueryOrgPortfoliosDto": {
         "properties": {
+          "archived": {
+            "description": "true lists the archived records instead of the active ones",
+            "type": "boolean"
+          },
           "assignedUserIds": {
             "items": {
               "type": "number"
@@ -14564,6 +15136,14 @@
       },
       "SetNewsletterConsentDto": {
         "properties": {
+          "companyIds": {
+            "description": "CRM company ids, for the address of the company itself",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 5000,
+            "type": "array"
+          },
           "contactIds": {
             "description": "CRM contact ids",
             "items": {
@@ -14585,7 +15165,7 @@
             "type": "string"
           },
           "tagIds": {
-            "description": "Or every contact carrying any of these tags",
+            "description": "Or every contact and company carrying any of these tags",
             "items": {
               "type": "number"
             },
@@ -14739,6 +15319,44 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "SubmitFormDto": {
+        "properties": {
+          "answers": {
+            "additionalProperties": true,
+            "description": "Value per field, by the field's variable: text, number, true/false, a date as YYYY-MM-DD, an option by its label, a table as a list of rows. Photos and signatures can only be added in the form itself.",
+            "example": {
+              "name": "Erika Beispiel",
+              "telefon": "0151 0000000",
+              "thema": "Dach"
+            },
+            "type": "object"
+          },
+          "submitterEmail": {
+            "format": "email",
+            "maxLength": 320,
+            "type": "string"
+          },
+          "submitterName": {
+            "maxLength": 240,
+            "type": "string"
+          }
+        },
+        "required": [
+          "answers"
+        ],
+        "type": "object"
+      },
+      "SubmittedFormDto": {
+        "properties": {
+          "submissionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "submissionId"
+        ],
         "type": "object"
       },
       "TablePaginatorDto": {
@@ -16647,6 +17265,16 @@
       },
       "UpdateNewsletterDto": {
         "properties": {
+          "audienceKind": {
+            "default": "all",
+            "description": "Contacts, companies (their own address) or both; an address both carry gets the mail once",
+            "enum": [
+              "all",
+              "contacts",
+              "companies"
+            ],
+            "type": "string"
+          },
           "connectionId": {
             "description": "Id of one of the caller's own active SMTP mail connections (GET /mailing/connections)",
             "minimum": 1,
@@ -16658,7 +17286,7 @@
                 "$ref": "#/components/schemas/NewsletterDesignDto"
               }
             ],
-            "description": "The mail as blocks; the server renders it into the HTML (600 px, mail-safe, brand colours) and keeps the newsletter in the visual editor. Send either design or html, not both. version 2 with a theme {layout: classic|editorial (editorial: calm paper, large type, hairline rows, phone rules), font, headingFont, corners, buttonShape, header: logoLeft|logoCenter|band|chip|minimal|none (minimal: logo left, the header block's note right), background, paper (the mail's own colour)}; version 1 (no theme) still works. Fonts: arial, helvetica, verdana, trebuchet, georgia, inter, dmsans, manrope, spacegrotesk, bricolage, fraunces, playfair; the last seven are web fonts with a mail-safe fallback. Each block has a unique id (lower-case letters, digits, dashes), a type and an optional style {background, image (sections only, https or a library asset), space: none|small|medium|large, align: left|center, rounded, inset}. Pictures may be library assets written as asset:illustrations/<name>.png, asset:patterns/<name>.png or asset:photos/<name>.jpg (GET /campaigns/newsletters/library lists the templates that use them). Colours are brand roles, neutrals or papers: primary, accent, secondary, dark, light, white, mist, grey, cream, sand, linen, stone, night; text on a brand colour or the night paper turns readable by itself. Types: header {note (short line beside the logo, minimal header)}, heading {text (a line break stays), size: giant|poster|display|large|medium, align: left|center}, text {html}, image {src (https), alt, href|null, width: full|medium|small|bleed (edge to edge)}, tiles {tiles: 2 to 3 of {background, eyebrow, title, text, label, href}}, button {label, href, color: primary|accent|secondary|dark, align: left|center|full}, buttons {buttons: 2 to 3 of {label, href, color, variant: filled|outline}, align}, columns {left, right}, columns3 {columns: 3 of {src, alt, html}}, imageText {src, alt, href, html, side: left|right}, section {blocks: content blocks (no header, footer or section) on one background}, offer {eyebrow, title, oldPrice, price, label, href, color}, testimonial {quote, author, stars 0 to 5}, event {date YYYY-MM-DD, title, details, location, calendar: adds an add-to-calendar link, display: card|poster (big date)}, coupon {title, note, code}, facts {items: 2 to 4 of {value, label}}, details {rows: 1 to 8 of {label, value}}, rating {note, href (each score n links to href with score=n), max: 5}, signature {name, role}, gallery {items: 2 to 3 of {src, alt, caption}}, video {url (https; YouTube and Vimeo get their preview picture by themselves), src (own preview picture), caption}, social {links: 1 to 8 of {network: facebook|instagram|linkedin|youtube|xing|tiktok|whatsapp|website, href}, align}, divider, spacer {size: small|medium|large}, footer {text} (always last; the server adds the company name, address and the unsubscribe link, and appends one when missing). Rich text (html fields, footer.text) allows p, br, strong, em, u, a[href], ul, ol, li, h2 (heading paragraph), h3 (small uppercase line), data-align on p/h2/h3 and span with data-color (primary|accent|secondary|dark|muted) or data-size (small|large|huge|script). At most 60 blocks, section children included. Fields, written as {{name}}: {{greeting}}, {{firstName}}, {{lastName}}, {{fullName}}, {{email}}, {{contactCompany}}, {{unsubscribeUrl}}, {{organizationName}}, {{organizationAddress}}, {{brandLogo}}, {{brandPrimary}}, {{brandOnPrimary}}, {{brandAccent}}, {{brandOnAccent}}, {{brandSecondary}}, {{brandOnSecondary}}, {{brandDark}}, {{brandOnDark}}, {{brandLight}}. {{greeting}} is the German letter greeting from the CRM salutation (\"Sehr geehrte Frau Weber\", else \"Guten Tag\"); {{contactCompany}} the contact's company; {{organizationName}}, {{organizationAddress}} and {{brandLogo}} (logo image URL, empty without a logo) are the sender's; {{brand…}} are the brand colours as #rrggbb. GET /campaigns/newsletters/placeholders lists them with example values."
+            "description": "The mail as blocks; the server renders it into the HTML (600 px, mail-safe, brand colours) and keeps the newsletter in the visual editor. Send either design or html, not both. version 2 with a theme {layout: classic|editorial (editorial: calm paper, large type, hairline rows, phone rules), font, headingFont, corners, buttonShape, header: logoLeft|logoCenter|band|chip|minimal|none (minimal: logo left, the header block's note right), background, paper (the mail's own colour)}; version 1 (no theme) still works. Fonts: arial, helvetica, verdana, trebuchet, georgia, inter, dmsans, manrope, spacegrotesk, bricolage, fraunces, playfair; the last seven are web fonts with a mail-safe fallback. Each block has a unique id (lower-case letters, digits, dashes), a type and an optional style {background, image (sections only, https or a library asset), space: none|small|medium|large, align: left|center, rounded, inset}. Pictures may be library assets written as asset:illustrations/<name>.png, asset:patterns/<name>.png or asset:photos/<name>.jpg (GET /campaigns/newsletters/library lists the templates that use them). Colours are brand roles, neutrals or papers: primary, accent, secondary, dark, light, white, mist, grey, cream, sand, linen, stone, night; text on a brand colour or the night paper turns readable by itself. Types: header {note (short line beside the logo, minimal header)}, heading {text (a line break stays), size: giant|poster|display|large|medium, align: left|center}, text {html}, image {src (https), alt, href|null, width: full|medium|small|bleed (edge to edge)}, tiles {tiles: 2 to 3 of {background, eyebrow, title, text, label, href}}, button {label, href, color: primary|accent|secondary|dark, align: left|center|full}, buttons {buttons: 2 to 3 of {label, href, color, variant: filled|outline}, align}, columns {left, right}, columns3 {columns: 3 of {src, alt, html}}, imageText {src, alt, href, html, side: left|right}, section {blocks: content blocks (no header, footer or section) on one background}, offer {eyebrow, title, oldPrice, price, label, href, color}, testimonial {quote, author, stars 0 to 5}, event {date YYYY-MM-DD, title, details, location, calendar: adds an add-to-calendar link, display: card|poster (big date)}, coupon {title, note, code}, facts {items: 2 to 4 of {value, label}}, details {rows: 1 to 8 of {label, value}}, rating {note, href (each score n links to href with score=n), max: 5}, signature {name, role}, gallery {items: 2 to 3 of {src, alt, caption}}, video {url (https; YouTube and Vimeo get their preview picture by themselves), src (own preview picture), caption}, social {links: 1 to 8 of {network: facebook|instagram|linkedin|youtube|xing|tiktok|whatsapp|website, href}, align}, divider, spacer {size: small|medium|large}, footer {text} (always last; the server adds the company name, address and the unsubscribe link, and appends one when missing). Rich text (html fields, footer.text) allows p, br, strong, em, u, a[href], ul, ol, li, h2 (heading paragraph), h3 (small uppercase line), data-align on p/h2/h3 and span with data-color (primary|accent|secondary|dark|muted) or data-size (small|large|huge|script). At most 60 blocks, section children included. Fields, written as {{name}}: {{greeting}}, {{firstName}}, {{lastName}}, {{fullName}}, {{email}}, {{contactCompany}}, {{unsubscribeUrl}}, {{organizationName}}, {{organizationAddress}}, {{brandLogo}}, {{brandPrimary}}, {{brandOnPrimary}}, {{brandAccent}}, {{brandOnAccent}}, {{brandSecondary}}, {{brandOnSecondary}}, {{brandDark}}, {{brandOnDark}}, {{brandLight}}. {{greeting}} is the German greeting that fits the recipient (\"Sehr geehrte Frau Weber\", \"Sehr geehrte Familie Müller\", \"Guten Tag Weber Bau GmbH\", else \"Guten Tag\"); {{contactCompany}} the contact's company; {{organizationName}}, {{organizationAddress}} and {{brandLogo}} (logo image URL, empty without a logo) are the sender's; {{brand…}} are the brand colours as #rrggbb. GET /campaigns/newsletters/placeholders lists them with example values."
           },
           "fromName": {
             "description": "Sender name; the connection's name when empty",
@@ -16666,12 +17294,12 @@
             "type": "string"
           },
           "html": {
-            "description": "Full HTML of the mail (inline styles, <style> in <head>, tables, images by https URL). Prefer `design`, which the server turns into mail-safe HTML in the brand colours. Fields, written as {{name}}: {{greeting}}, {{firstName}}, {{lastName}}, {{fullName}}, {{email}}, {{contactCompany}}, {{unsubscribeUrl}}, {{organizationName}}, {{organizationAddress}}, {{brandLogo}}, {{brandPrimary}}, {{brandOnPrimary}}, {{brandAccent}}, {{brandOnAccent}}, {{brandSecondary}}, {{brandOnSecondary}}, {{brandDark}}, {{brandOnDark}}, {{brandLight}}. {{greeting}} is the German letter greeting from the CRM salutation (\"Sehr geehrte Frau Weber\", else \"Guten Tag\"); {{contactCompany}} the contact's company; {{organizationName}}, {{organizationAddress}} and {{brandLogo}} (logo image URL, empty without a logo) are the sender's; {{brand…}} are the brand colours as #rrggbb. GET /campaigns/newsletters/placeholders lists them with example values. A link to {{unsubscribeUrl}} is required before sending. Scripts, forms and frames are removed. Setting html switches the newsletter to the HTML editor.",
+            "description": "Full HTML of the mail (inline styles, <style> in <head>, tables, images by https URL). Prefer `design`, which the server turns into mail-safe HTML in the brand colours. Fields, written as {{name}}: {{greeting}}, {{firstName}}, {{lastName}}, {{fullName}}, {{email}}, {{contactCompany}}, {{unsubscribeUrl}}, {{organizationName}}, {{organizationAddress}}, {{brandLogo}}, {{brandPrimary}}, {{brandOnPrimary}}, {{brandAccent}}, {{brandOnAccent}}, {{brandSecondary}}, {{brandOnSecondary}}, {{brandDark}}, {{brandOnDark}}, {{brandLight}}. {{greeting}} is the German greeting that fits the recipient (\"Sehr geehrte Frau Weber\", \"Sehr geehrte Familie Müller\", \"Guten Tag Weber Bau GmbH\", else \"Guten Tag\"); {{contactCompany}} the contact's company; {{organizationName}}, {{organizationAddress}} and {{brandLogo}} (logo image URL, empty without a logo) are the sender's; {{brand…}} are the brand colours as #rrggbb. GET /campaigns/newsletters/placeholders lists them with example values. A link to {{unsubscribeUrl}} is required before sending. Scripts, forms and frames are removed. Setting html switches the newsletter to the HTML editor.",
             "maxLength": 524288,
             "type": "string"
           },
           "includeWithoutConsent": {
-            "description": "Also contacts without a recorded consent decision (existing customers, § 7 Abs. 3 UWG). Withdrawn consent and unsubscribed addresses are never included.",
+            "description": "Also contacts and companies without a recorded consent decision (existing customers, § 7 Abs. 3 UWG). Withdrawn consent and unsubscribed addresses are never included.",
             "type": "boolean"
           },
           "name": {
@@ -18453,6 +19081,42 @@
         ]
       }
     },
+    "/api/v1/assetmanager/groups/archive-many": {
+      "post": {
+        "operationId": "AssetGroupBulkArchiveController_archiveMany",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveRecordsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Archive several records of assetmanager/groups",
+        "tags": [
+          "Asset Groups"
+        ]
+      }
+    },
     "/api/v1/assetmanager/groups/organization/{orgId}": {
       "get": {
         "operationId": "AssetGroupController_getGroupsFromOrg",
@@ -18463,6 +19127,15 @@
             "required": true,
             "schema": {
               "type": "number"
+            }
+          },
+          {
+            "description": "true lists the archived records instead of the active ones",
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -18483,6 +19156,42 @@
           }
         ],
         "summary": "Get all asset groups for an organization",
+        "tags": [
+          "Asset Groups"
+        ]
+      }
+    },
+    "/api/v1/assetmanager/groups/restore-many": {
+      "post": {
+        "operationId": "AssetGroupBulkArchiveController_restoreMany",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveRecordsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Restore several archived records of assetmanager/groups",
         "tags": [
           "Asset Groups"
         ]
@@ -18596,6 +19305,112 @@
         "summary": "Update an asset group",
         "tags": [
           "Asset Groups"
+        ]
+      }
+    },
+    "/api/v1/assetmanager/groups/{id}/archive": {
+      "post": {
+        "operationId": "AssetGroupArchiveController_archive",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Archive one record of assetmanager/groups",
+        "tags": [
+          "Asset Groups"
+        ]
+      }
+    },
+    "/api/v1/assetmanager/groups/{id}/restore": {
+      "post": {
+        "operationId": "AssetGroupArchiveController_restore",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Restore one archived record of assetmanager/groups",
+        "tags": [
+          "Asset Groups"
+        ]
+      }
+    },
+    "/api/v1/assetmanager/machines/archive-many": {
+      "post": {
+        "operationId": "AssetMachineBulkArchiveController_archiveMany",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveRecordsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Archive several records of assetmanager/machines",
+        "tags": [
+          "Asset Machines"
         ]
       }
     },
@@ -18806,6 +19621,127 @@
             "required": true,
             "schema": {
               "type": "number"
+            }
+          },
+          {
+            "description": "true lists the archived records instead of the active ones",
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "articleNumber",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "eanCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "priceType",
+            "required": false,
+            "schema": {
+              "enum": [
+                "buying",
+                "selling"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "minPrice",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "maxPrice",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "groupIds",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "unitIds",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "manufacturerIds",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "supplierIds",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hasImage",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hasDescription",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "inStock",
+            "required": false,
+            "schema": {
+              "type": "boolean"
             }
           },
           {
@@ -19033,118 +19969,6 @@
             "schema": {
               "type": "number"
             }
-          },
-          {
-            "in": "query",
-            "name": "articleNumber",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "eanCode",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "priceType",
-            "required": false,
-            "schema": {
-              "enum": [
-                "buying",
-                "selling"
-              ],
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "minPrice",
-            "required": false,
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "in": "query",
-            "name": "maxPrice",
-            "required": false,
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "in": "query",
-            "name": "groupIds",
-            "required": false,
-            "schema": {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            }
-          },
-          {
-            "in": "query",
-            "name": "unitIds",
-            "required": false,
-            "schema": {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            }
-          },
-          {
-            "in": "query",
-            "name": "manufacturerIds",
-            "required": false,
-            "schema": {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            }
-          },
-          {
-            "in": "query",
-            "name": "supplierIds",
-            "required": false,
-            "schema": {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            }
-          },
-          {
-            "in": "query",
-            "name": "hasImage",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "in": "query",
-            "name": "hasDescription",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "in": "query",
-            "name": "inStock",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
           }
         ],
         "responses": {
@@ -19164,6 +19988,42 @@
           }
         ],
         "summary": "Query machines with filters and pagination",
+        "tags": [
+          "Asset Machines"
+        ]
+      }
+    },
+    "/api/v1/assetmanager/machines/restore-many": {
+      "post": {
+        "operationId": "AssetMachineBulkArchiveController_restoreMany",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveRecordsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Restore several archived records of assetmanager/machines",
         "tags": [
           "Asset Machines"
         ]
@@ -19280,6 +20140,41 @@
         ]
       }
     },
+    "/api/v1/assetmanager/machines/{id}/archive": {
+      "post": {
+        "operationId": "AssetMachineArchiveController_archive",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Archive one record of assetmanager/machines",
+        "tags": [
+          "Asset Machines"
+        ]
+      }
+    },
     "/api/v1/assetmanager/machines/{id}/image": {
       "post": {
         "operationId": "AssetMachineController_updateLogo",
@@ -19333,6 +20228,77 @@
         "summary": "Upload or update machine image",
         "tags": [
           "Asset Machines"
+        ]
+      }
+    },
+    "/api/v1/assetmanager/machines/{id}/restore": {
+      "post": {
+        "operationId": "AssetMachineArchiveController_restore",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Restore one archived record of assetmanager/machines",
+        "tags": [
+          "Asset Machines"
+        ]
+      }
+    },
+    "/api/v1/assetmanager/materials/archive-many": {
+      "post": {
+        "operationId": "AssetMaterialBulkArchiveController_archiveMany",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveRecordsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Archive several records of assetmanager/materials",
+        "tags": [
+          "Asset Materials"
         ]
       }
     },
@@ -19772,6 +20738,127 @@
             }
           },
           {
+            "description": "true lists the archived records instead of the active ones",
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "articleNumber",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "eanCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "priceType",
+            "required": false,
+            "schema": {
+              "enum": [
+                "buying",
+                "selling"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "minPrice",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "maxPrice",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "groupIds",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "unitIds",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "manufacturerIds",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "supplierIds",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hasImage",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hasDescription",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "inStock",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "in": "query",
             "name": "skip",
             "required": false,
@@ -19996,118 +21083,6 @@
             "schema": {
               "type": "number"
             }
-          },
-          {
-            "in": "query",
-            "name": "articleNumber",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "eanCode",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "priceType",
-            "required": false,
-            "schema": {
-              "enum": [
-                "buying",
-                "selling"
-              ],
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "minPrice",
-            "required": false,
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "in": "query",
-            "name": "maxPrice",
-            "required": false,
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "in": "query",
-            "name": "groupIds",
-            "required": false,
-            "schema": {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            }
-          },
-          {
-            "in": "query",
-            "name": "unitIds",
-            "required": false,
-            "schema": {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            }
-          },
-          {
-            "in": "query",
-            "name": "manufacturerIds",
-            "required": false,
-            "schema": {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            }
-          },
-          {
-            "in": "query",
-            "name": "supplierIds",
-            "required": false,
-            "schema": {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            }
-          },
-          {
-            "in": "query",
-            "name": "hasImage",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "in": "query",
-            "name": "hasDescription",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "in": "query",
-            "name": "inStock",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
           }
         ],
         "responses": {
@@ -20127,6 +21102,42 @@
           }
         ],
         "summary": "Query materials with filters",
+        "tags": [
+          "Asset Materials"
+        ]
+      }
+    },
+    "/api/v1/assetmanager/materials/restore-many": {
+      "post": {
+        "operationId": "AssetMaterialBulkArchiveController_restoreMany",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveRecordsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Restore several archived records of assetmanager/materials",
         "tags": [
           "Asset Materials"
         ]
@@ -20243,6 +21254,41 @@
         ]
       }
     },
+    "/api/v1/assetmanager/materials/{id}/archive": {
+      "post": {
+        "operationId": "AssetMaterialArchiveController_archive",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Archive one record of assetmanager/materials",
+        "tags": [
+          "Asset Materials"
+        ]
+      }
+    },
     "/api/v1/assetmanager/materials/{id}/image": {
       "post": {
         "operationId": "AssetMaterialController_updateLogo",
@@ -20296,6 +21342,77 @@
         "summary": "Upload or update material product image",
         "tags": [
           "Asset Materials"
+        ]
+      }
+    },
+    "/api/v1/assetmanager/materials/{id}/restore": {
+      "post": {
+        "operationId": "AssetMaterialArchiveController_restore",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Restore one archived record of assetmanager/materials",
+        "tags": [
+          "Asset Materials"
+        ]
+      }
+    },
+    "/api/v1/assetmanager/services/archive-many": {
+      "post": {
+        "operationId": "AssetServiceBulkArchiveController_archiveMany",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveRecordsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Archive several records of assetmanager/services",
+        "tags": [
+          "Asset Services"
         ]
       }
     },
@@ -20509,6 +21626,127 @@
             }
           },
           {
+            "description": "true lists the archived records instead of the active ones",
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "articleNumber",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "eanCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "priceType",
+            "required": false,
+            "schema": {
+              "enum": [
+                "buying",
+                "selling"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "minPrice",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "maxPrice",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "groupIds",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "unitIds",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "manufacturerIds",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "supplierIds",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hasImage",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hasDescription",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "inStock",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "in": "query",
             "name": "skip",
             "required": false,
@@ -20733,118 +21971,6 @@
             "schema": {
               "type": "number"
             }
-          },
-          {
-            "in": "query",
-            "name": "articleNumber",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "eanCode",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "priceType",
-            "required": false,
-            "schema": {
-              "enum": [
-                "buying",
-                "selling"
-              ],
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "minPrice",
-            "required": false,
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "in": "query",
-            "name": "maxPrice",
-            "required": false,
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "in": "query",
-            "name": "groupIds",
-            "required": false,
-            "schema": {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            }
-          },
-          {
-            "in": "query",
-            "name": "unitIds",
-            "required": false,
-            "schema": {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            }
-          },
-          {
-            "in": "query",
-            "name": "manufacturerIds",
-            "required": false,
-            "schema": {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            }
-          },
-          {
-            "in": "query",
-            "name": "supplierIds",
-            "required": false,
-            "schema": {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            }
-          },
-          {
-            "in": "query",
-            "name": "hasImage",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "in": "query",
-            "name": "hasDescription",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "in": "query",
-            "name": "inStock",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
           }
         ],
         "responses": {
@@ -20864,6 +21990,42 @@
           }
         ],
         "summary": "Query services with filters and pagination",
+        "tags": [
+          "Asset Services"
+        ]
+      }
+    },
+    "/api/v1/assetmanager/services/restore-many": {
+      "post": {
+        "operationId": "AssetServiceBulkArchiveController_restoreMany",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveRecordsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Restore several archived records of assetmanager/services",
         "tags": [
           "Asset Services"
         ]
@@ -20980,6 +22142,41 @@
         ]
       }
     },
+    "/api/v1/assetmanager/services/{id}/archive": {
+      "post": {
+        "operationId": "AssetServiceArchiveController_archive",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Archive one record of assetmanager/services",
+        "tags": [
+          "Asset Services"
+        ]
+      }
+    },
     "/api/v1/assetmanager/services/{id}/image": {
       "post": {
         "operationId": "AssetServiceController_updateLogo",
@@ -21033,6 +22230,77 @@
         "summary": "Upload or update service image",
         "tags": [
           "Asset Services"
+        ]
+      }
+    },
+    "/api/v1/assetmanager/services/{id}/restore": {
+      "post": {
+        "operationId": "AssetServiceArchiveController_restore",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Restore one archived record of assetmanager/services",
+        "tags": [
+          "Asset Services"
+        ]
+      }
+    },
+    "/api/v1/assetmanager/subcontracts/archive-many": {
+      "post": {
+        "operationId": "AssetSubcontractBulkArchiveController_archiveMany",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveRecordsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Archive several records of assetmanager/subcontracts",
+        "tags": [
+          "Asset Subcontracts"
         ]
       }
     },
@@ -21246,6 +22514,127 @@
             }
           },
           {
+            "description": "true lists the archived records instead of the active ones",
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "articleNumber",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "eanCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "priceType",
+            "required": false,
+            "schema": {
+              "enum": [
+                "buying",
+                "selling"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "minPrice",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "maxPrice",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "groupIds",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "unitIds",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "manufacturerIds",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "supplierIds",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hasImage",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hasDescription",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "inStock",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "in": "query",
             "name": "skip",
             "required": false,
@@ -21470,118 +22859,6 @@
             "schema": {
               "type": "number"
             }
-          },
-          {
-            "in": "query",
-            "name": "articleNumber",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "eanCode",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "priceType",
-            "required": false,
-            "schema": {
-              "enum": [
-                "buying",
-                "selling"
-              ],
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "minPrice",
-            "required": false,
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "in": "query",
-            "name": "maxPrice",
-            "required": false,
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "in": "query",
-            "name": "groupIds",
-            "required": false,
-            "schema": {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            }
-          },
-          {
-            "in": "query",
-            "name": "unitIds",
-            "required": false,
-            "schema": {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            }
-          },
-          {
-            "in": "query",
-            "name": "manufacturerIds",
-            "required": false,
-            "schema": {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            }
-          },
-          {
-            "in": "query",
-            "name": "supplierIds",
-            "required": false,
-            "schema": {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            }
-          },
-          {
-            "in": "query",
-            "name": "hasImage",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "in": "query",
-            "name": "hasDescription",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "in": "query",
-            "name": "inStock",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
           }
         ],
         "responses": {
@@ -21601,6 +22878,42 @@
           }
         ],
         "summary": "Query subcontracts with filters and pagination",
+        "tags": [
+          "Asset Subcontracts"
+        ]
+      }
+    },
+    "/api/v1/assetmanager/subcontracts/restore-many": {
+      "post": {
+        "operationId": "AssetSubcontractBulkArchiveController_restoreMany",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveRecordsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Restore several archived records of assetmanager/subcontracts",
         "tags": [
           "Asset Subcontracts"
         ]
@@ -21717,6 +23030,41 @@
         ]
       }
     },
+    "/api/v1/assetmanager/subcontracts/{id}/archive": {
+      "post": {
+        "operationId": "AssetSubcontractArchiveController_archive",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Archive one record of assetmanager/subcontracts",
+        "tags": [
+          "Asset Subcontracts"
+        ]
+      }
+    },
     "/api/v1/assetmanager/subcontracts/{id}/image": {
       "post": {
         "operationId": "AssetSubcontractController_updateLogo",
@@ -21768,6 +23116,41 @@
           }
         ],
         "summary": "Upload or update subcontract image",
+        "tags": [
+          "Asset Subcontracts"
+        ]
+      }
+    },
+    "/api/v1/assetmanager/subcontracts/{id}/restore": {
+      "post": {
+        "operationId": "AssetSubcontractArchiveController_restore",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Restore one archived record of assetmanager/subcontracts",
         "tags": [
           "Asset Subcontracts"
         ]
@@ -22661,6 +24044,15 @@
             "schema": {
               "type": "number"
             }
+          },
+          {
+            "description": "true lists the archived records instead of the active ones",
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -22791,6 +24183,41 @@
           }
         ],
         "summary": "Update booking event type by ID",
+        "tags": [
+          "Booking Event Types"
+        ]
+      }
+    },
+    "/api/v1/booking/event-types/{id}/archive": {
+      "post": {
+        "operationId": "BookingEventTypeArchiveController_archive",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Archive one record of booking/event-types",
         "tags": [
           "Booking Event Types"
         ]
@@ -22976,10 +24403,55 @@
         ]
       }
     },
+    "/api/v1/booking/event-types/{id}/restore": {
+      "post": {
+        "operationId": "BookingEventTypeArchiveController_restore",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Restore one archived record of booking/event-types",
+        "tags": [
+          "Booking Event Types"
+        ]
+      }
+    },
     "/api/v1/booking/pages": {
       "get": {
         "operationId": "NxBookingPagesController_getPages",
-        "parameters": [],
+        "parameters": [
+          {
+            "description": "true lists the archived records instead of the active ones",
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
         "responses": {
           "401": {
             "description": "Unauthorized - Invalid or missing API key/token"
@@ -23142,6 +24614,76 @@
           }
         ],
         "summary": "Update booking page by ID",
+        "tags": [
+          "Booking Pages"
+        ]
+      }
+    },
+    "/api/v1/booking/pages/{id}/archive": {
+      "post": {
+        "operationId": "BookingPageArchiveController_archive",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Archive one record of booking/pages",
+        "tags": [
+          "Booking Pages"
+        ]
+      }
+    },
+    "/api/v1/booking/pages/{id}/restore": {
+      "post": {
+        "operationId": "BookingPageArchiveController_restore",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Restore one archived record of booking/pages",
         "tags": [
           "Booking Pages"
         ]
@@ -24304,7 +25846,17 @@
     "/api/v1/campaigns/newsletters": {
       "get": {
         "operationId": "NewslettersController_list",
-        "parameters": [],
+        "parameters": [
+          {
+            "description": "true lists the archived records instead of the active ones",
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -24466,7 +26018,7 @@
             "api-key": []
           }
         ],
-        "summary": "Record newsletter consent (granted or withdrawn) for contacts, by id or by tag",
+        "summary": "Record newsletter consent (granted or withdrawn) for contacts and companies, by id or by tag",
         "tags": [
           "Newsletter",
           "Newsletter"
@@ -24538,7 +26090,7 @@
             "api-key": []
           }
         ],
-        "summary": "The newsletter status of up to 500 CRM contacts: consent, unsubscribe or block",
+        "summary": "The newsletter status of up to 500 CRM contacts and 500 companies: consent, unsubscribe or block",
         "tags": [
           "Newsletter",
           "Newsletter"
@@ -24758,7 +26310,7 @@
         "operationId": "NewslettersController_suppressions",
         "parameters": [
           {
-            "description": "Part of the address or the contact name",
+            "description": "Part of the address, the contact or the company name",
             "in": "query",
             "name": "search",
             "required": false,
@@ -24936,7 +26488,17 @@
     "/api/v1/campaigns/newsletters/templates": {
       "get": {
         "operationId": "NewslettersController_listTemplates",
-        "parameters": [],
+        "parameters": [
+          {
+            "description": "true lists the archived records instead of the active ones",
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -25409,7 +26971,7 @@
             }
           },
           {
-            "description": "Part of the address or the name",
+            "description": "Part of the address, the name or the company",
             "in": "query",
             "name": "search",
             "required": false,
@@ -25440,7 +27002,7 @@
             }
           },
           {
-            "description": "receives: would get the mail now; excluded: left out by consent or suppression",
+            "description": "receives: would get the mail now; excluded: left out by consent or suppression; withoutAddress: contacts and companies without a usable address",
             "in": "query",
             "name": "filter",
             "required": false,
@@ -25449,7 +27011,8 @@
                 "receives",
                 "withConsent",
                 "withoutConsent",
-                "excluded"
+                "excluded",
+                "withoutAddress"
               ],
               "type": "string"
             }
@@ -25526,9 +27089,19 @@
             }
           },
           {
-            "description": "Fill the placeholders from this CRM contact; else from the first contact of the audience",
+            "description": "Fill the placeholders from this CRM contact; else from the first recipient of the audience",
             "in": "query",
             "name": "contactId",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Or fill them from this CRM company",
+            "in": "query",
+            "name": "companyId",
             "required": false,
             "schema": {
               "minimum": 1,
@@ -25607,7 +27180,7 @@
             }
           },
           {
-            "description": "Part of the address or the name",
+            "description": "Part of the address, the name or the company",
             "in": "query",
             "name": "search",
             "required": false,
@@ -27076,6 +28649,42 @@
         ]
       }
     },
+    "/api/v1/crm/companies/delete": {
+      "post": {
+        "operationId": "NxCompaniesController_deleteMultipleCompanies",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteCompaniesDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Delete archived companies; an active one is only archived",
+        "tags": [
+          "Companies"
+        ]
+      }
+    },
     "/api/v1/crm/companies/duplicates/check": {
       "post": {
         "operationId": "NxCrmDuplicatesController_checkCompany",
@@ -27806,6 +29415,39 @@
       }
     },
     "/api/v1/crm/companies/{id}": {
+      "delete": {
+        "operationId": "NxCompaniesController_deleteCompany",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Delete an archived company; an active one is only archived",
+        "tags": [
+          "Companies"
+        ]
+      },
       "get": {
         "operationId": "NxCompaniesController_getCompanyById",
         "parameters": [
@@ -28557,6 +30199,42 @@
           }
         ],
         "summary": "Archive multiple contacts",
+        "tags": [
+          "Contacts"
+        ]
+      }
+    },
+    "/api/v1/crm/contacts/delete": {
+      "post": {
+        "operationId": "NxContactsController_deleteMultipleContacts",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteContactsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Delete archived contacts; an active one is only archived",
         "tags": [
           "Contacts"
         ]
@@ -29317,6 +30995,39 @@
       }
     },
     "/api/v1/crm/contacts/{id}": {
+      "delete": {
+        "operationId": "NxContactsController_deleteContact",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Delete an archived contact; an active one is only archived",
+        "tags": [
+          "Contacts"
+        ]
+      },
       "get": {
         "operationId": "NxContactsController_getContactById",
         "parameters": [
@@ -30322,6 +32033,80 @@
         "summary": "Query all addresses and sites of the organization with filters",
         "tags": [
           "Contacts",
+          "Contacts",
+          "Portfolios"
+        ]
+      }
+    },
+    "/api/v1/crm/portfolios/{id}/archive": {
+      "post": {
+        "operationId": "PortfolioArchiveController_archive",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Archive one record of crm/portfolios",
+        "tags": [
+          "PortfolioArchive",
+          "Contacts",
+          "Portfolios"
+        ]
+      }
+    },
+    "/api/v1/crm/portfolios/{id}/restore": {
+      "post": {
+        "operationId": "PortfolioArchiveController_restore",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Restore one archived record of crm/portfolios",
+        "tags": [
+          "PortfolioArchive",
           "Contacts",
           "Portfolios"
         ]
@@ -33267,6 +35052,651 @@
         ]
       }
     },
+    "/api/v1/forms/links/{linkId}/close": {
+      "post": {
+        "operationId": "FormsApiController_closeLink",
+        "parameters": [
+          {
+            "description": "Id of the link",
+            "in": "path",
+            "name": "linkId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Close a public link for good",
+        "tags": [
+          "Forms",
+          "Forms"
+        ]
+      }
+    },
+    "/api/v1/forms/submissions/{submissionId}": {
+      "get": {
+        "operationId": "FormsApiController_submission",
+        "parameters": [
+          {
+            "description": "Id of the answer",
+            "in": "path",
+            "name": "submissionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/FormSubmissionDetailDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Read one answer as text",
+        "tags": [
+          "Forms",
+          "Forms"
+        ]
+      }
+    },
+    "/api/v1/forms/templates": {
+      "get": {
+        "operationId": "FormsApiController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/FormDto"
+                      },
+                      "type": "array"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List the forms of the organisation",
+        "tags": [
+          "Forms",
+          "Forms"
+        ]
+      },
+      "post": {
+        "operationId": "FormsApiController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFormDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CreatedFormDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 201,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Create a form",
+        "tags": [
+          "Forms",
+          "Forms"
+        ]
+      }
+    },
+    "/api/v1/forms/templates/{formId}": {
+      "get": {
+        "operationId": "FormsApiController_detail",
+        "parameters": [
+          {
+            "description": "Id of the form",
+            "in": "path",
+            "name": "formId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/FormDetailDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Read one form with the fields that take an answer",
+        "tags": [
+          "Forms",
+          "Forms"
+        ]
+      }
+    },
+    "/api/v1/forms/templates/{formId}/links": {
+      "get": {
+        "operationId": "FormsApiController_links",
+        "parameters": [
+          {
+            "description": "Id of the form",
+            "in": "path",
+            "name": "formId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/FormLinkDto"
+                      },
+                      "type": "array"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List the public links of a form",
+        "tags": [
+          "Forms",
+          "Forms"
+        ]
+      },
+      "post": {
+        "operationId": "FormsApiController_createLink",
+        "parameters": [
+          {
+            "description": "Id of the form",
+            "in": "path",
+            "name": "formId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFormLinkDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/FormLinkDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 201,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Create a public link to a form",
+        "tags": [
+          "Forms",
+          "Forms"
+        ]
+      }
+    },
+    "/api/v1/forms/templates/{formId}/submissions": {
+      "get": {
+        "operationId": "FormsApiController_submissions",
+        "parameters": [
+          {
+            "description": "Id of the form",
+            "in": "path",
+            "name": "formId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 1000000,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/FormSubmissionsDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 200,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List the answers of a form, newest first",
+        "tags": [
+          "Forms",
+          "Forms"
+        ]
+      },
+      "post": {
+        "operationId": "FormsApiController_submit",
+        "parameters": [
+          {
+            "description": "Id of the form",
+            "in": "path",
+            "name": "formId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitFormDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SubmittedFormDto"
+                    },
+                    "message": {
+                      "description": "Response message",
+                      "example": "OK",
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "example": 201,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "description": "Whether the request was successful",
+                      "example": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Send an answer to a form",
+        "tags": [
+          "Forms",
+          "Forms"
+        ]
+      }
+    },
     "/api/v1/invoicing/billing-chains": {
       "post": {
         "operationId": "NxBillingChainController_open",
@@ -34628,6 +37058,82 @@
         ]
       }
     },
+    "/api/v1/invoicing/cost-categories/archive-many": {
+      "post": {
+        "operationId": "CostCategoryBulkArchiveController_archiveMany",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveRecordsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Archive several records of invoicing/cost-categories",
+        "tags": [
+          "CostCategoryBulkArchive",
+          "Invoicing",
+          "Cost Categories"
+        ]
+      }
+    },
+    "/api/v1/invoicing/cost-categories/restore-many": {
+      "post": {
+        "operationId": "CostCategoryBulkArchiveController_restoreMany",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveRecordsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Restore several archived records of invoicing/cost-categories",
+        "tags": [
+          "CostCategoryBulkArchive",
+          "Invoicing",
+          "Cost Categories"
+        ]
+      }
+    },
     "/api/v1/invoicing/cost-categories/{id}": {
       "delete": {
         "operationId": "NxCostCategoryController_archive",
@@ -34705,6 +37211,43 @@
         "summary": "Update a cost category",
         "tags": [
           "CostCategory",
+          "Invoicing",
+          "Cost Categories"
+        ]
+      }
+    },
+    "/api/v1/invoicing/cost-categories/{id}/archive": {
+      "post": {
+        "operationId": "CostCategoryArchiveController_archive",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Archive one record of invoicing/cost-categories",
+        "tags": [
+          "CostCategoryArchive",
           "Invoicing",
           "Cost Categories"
         ]
@@ -40513,6 +43056,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "archived",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -40760,7 +43311,17 @@
     "/api/v1/invoicing/sales-tax-regulations": {
       "get": {
         "operationId": "NxSalesTaxRegulationController_getAllRegulations",
-        "parameters": [],
+        "parameters": [
+          {
+            "description": "true lists the archived records instead of the active ones",
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
         "responses": {
           "401": {
             "description": "Unauthorized - Invalid or missing API key/token"
@@ -40778,6 +43339,42 @@
           }
         ],
         "summary": "Get all sales tax regulations for the organization",
+        "tags": [
+          "Sales Tax Regulations"
+        ]
+      }
+    },
+    "/api/v1/invoicing/sales-tax-regulations/archive-many": {
+      "post": {
+        "operationId": "SalesTaxRegulationBulkArchiveController_archiveMany",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveRecordsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Archive several records of invoicing/sales-tax-regulations",
         "tags": [
           "Sales Tax Regulations"
         ]
@@ -40850,6 +43447,42 @@
           }
         ],
         "summary": "Create a new sales tax regulation",
+        "tags": [
+          "Sales Tax Regulations"
+        ]
+      }
+    },
+    "/api/v1/invoicing/sales-tax-regulations/restore-many": {
+      "post": {
+        "operationId": "SalesTaxRegulationBulkArchiveController_restoreMany",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveRecordsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Restore several archived records of invoicing/sales-tax-regulations",
         "tags": [
           "Sales Tax Regulations"
         ]
@@ -40966,10 +43599,90 @@
         ]
       }
     },
+    "/api/v1/invoicing/sales-tax-regulations/{id}/archive": {
+      "post": {
+        "operationId": "SalesTaxRegulationArchiveController_archive",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Archive one record of invoicing/sales-tax-regulations",
+        "tags": [
+          "Sales Tax Regulations"
+        ]
+      }
+    },
+    "/api/v1/invoicing/sales-tax-regulations/{id}/restore": {
+      "post": {
+        "operationId": "SalesTaxRegulationArchiveController_restore",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Restore one archived record of invoicing/sales-tax-regulations",
+        "tags": [
+          "Sales Tax Regulations"
+        ]
+      }
+    },
     "/api/v1/invoicing/taxrates": {
       "get": {
         "operationId": "NxTaxRateController_getTaxRates",
-        "parameters": [],
+        "parameters": [
+          {
+            "description": "true lists the archived records instead of the active ones",
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
         "responses": {
           "401": {
             "description": "Unauthorized - Invalid or missing API key/token"
@@ -40987,6 +43700,42 @@
           }
         ],
         "summary": "Get all tax rates for the organization",
+        "tags": [
+          "Tax Rates"
+        ]
+      }
+    },
+    "/api/v1/invoicing/taxrates/archive-many": {
+      "post": {
+        "operationId": "TaxRateBulkArchiveController_archiveMany",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveRecordsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Archive several records of invoicing/taxrates",
         "tags": [
           "Tax Rates"
         ]
@@ -41059,6 +43808,42 @@
           }
         ],
         "summary": "Create a new tax rate",
+        "tags": [
+          "Tax Rates"
+        ]
+      }
+    },
+    "/api/v1/invoicing/taxrates/restore-many": {
+      "post": {
+        "operationId": "TaxRateBulkArchiveController_restoreMany",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveRecordsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Restore several archived records of invoicing/taxrates",
         "tags": [
           "Tax Rates"
         ]
@@ -41170,6 +43955,76 @@
           }
         ],
         "summary": "Update a tax rate",
+        "tags": [
+          "Tax Rates"
+        ]
+      }
+    },
+    "/api/v1/invoicing/taxrates/{id}/archive": {
+      "post": {
+        "operationId": "TaxRateArchiveController_archive",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Archive one record of invoicing/taxrates",
+        "tags": [
+          "Tax Rates"
+        ]
+      }
+    },
+    "/api/v1/invoicing/taxrates/{id}/restore": {
+      "post": {
+        "operationId": "TaxRateArchiveController_restore",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Restore one archived record of invoicing/taxrates",
         "tags": [
           "Tax Rates"
         ]
@@ -44210,6 +47065,15 @@
         "operationId": "NxProjectCostController_query",
         "parameters": [
           {
+            "description": "true lists the archived records instead of the active ones",
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "in": "query",
             "name": "state",
             "required": false,
@@ -45028,6 +47892,42 @@
         ]
       }
     },
+    "/api/v1/receipts/{id}/archive": {
+      "post": {
+        "operationId": "ReceiptArchiveController_archive",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Archive one record of receipts",
+        "tags": [
+          "ReceiptArchive",
+          "Receipts"
+        ]
+      }
+    },
     "/api/v1/receipts/{id}/confirm": {
       "post": {
         "operationId": "NxProjectCostController_confirm",
@@ -45097,6 +47997,70 @@
         "tags": [
           "-receipts",
           "Receipts"
+        ]
+      }
+    },
+    "/api/v1/receipts/{id}/restore": {
+      "post": {
+        "operationId": "ReceiptArchiveController_restore",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Restore one archived record of receipts",
+        "tags": [
+          "ReceiptArchive",
+          "Receipts"
+        ]
+      }
+    },
+    "/api/v1/sales-pipeline/deal-target": {
+      "get": {
+        "operationId": "DealTargetController_current",
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Where automated deals belong right now",
+        "tags": [
+          "Sales Pipeline",
+          "Sales Pipeline",
+          "Deals"
         ]
       }
     },
@@ -45332,6 +48296,42 @@
         ]
       }
     },
+    "/api/v1/sales-pipeline/deals/archive-many": {
+      "post": {
+        "operationId": "DealBulkArchiveController_archiveMany",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveRecordsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Archive several records of sales-pipeline/deals",
+        "tags": [
+          "Deals"
+        ]
+      }
+    },
     "/api/v1/sales-pipeline/deals/bulk-positions": {
       "put": {
         "operationId": "NxDealsController_bulkUpdateDealPositions",
@@ -45517,6 +48517,42 @@
           }
         ],
         "summary": "Get distinct deal reasons for autocomplete",
+        "tags": [
+          "Deals"
+        ]
+      }
+    },
+    "/api/v1/sales-pipeline/deals/restore-many": {
+      "post": {
+        "operationId": "DealBulkArchiveController_restoreMany",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveRecordsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Restore several archived records of sales-pipeline/deals",
         "tags": [
           "Deals"
         ]
@@ -46242,6 +49278,76 @@
         ]
       }
     },
+    "/api/v1/sales-pipeline/deals/{id}/archive": {
+      "post": {
+        "operationId": "DealArchiveController_archive",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Archive one record of sales-pipeline/deals",
+        "tags": [
+          "Deals"
+        ]
+      }
+    },
+    "/api/v1/sales-pipeline/deals/{id}/restore": {
+      "post": {
+        "operationId": "DealArchiveController_restore",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Restore one archived record of sales-pipeline/deals",
+        "tags": [
+          "Deals"
+        ]
+      }
+    },
     "/api/v1/sales-pipeline/pipelines": {
       "get": {
         "operationId": "NxPipelinesController_getPipelines",
@@ -46408,6 +49514,41 @@
           }
         ],
         "summary": "Update a sales pipeline",
+        "tags": [
+          "Pipelines"
+        ]
+      }
+    },
+    "/api/v1/sales-pipeline/pipelines/{pipelineId}/archive": {
+      "post": {
+        "operationId": "NxPipelinesController_archivePipeline",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pipelineId",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Archive a sales pipeline",
         "tags": [
           "Pipelines"
         ]
@@ -46888,7 +50029,7 @@
             "api-key": []
           }
         ],
-        "summary": "Delete a tag; 409 with the usage counts when it is still linked, unless force=true",
+        "summary": "Archive a tag; an archived one is deleted, with 409 and the usage counts when it is still linked, unless force=true",
         "tags": [
           "Tags",
           "Tags"
@@ -48500,6 +51641,15 @@
         "operationId": "NxTasksController_searchTasks",
         "parameters": [
           {
+            "description": "true lists the archived records instead of the active ones",
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "description": "Only tasks on this board",
             "in": "query",
             "name": "boardId",
@@ -48842,6 +51992,41 @@
           }
         ],
         "summary": "Add tag to task",
+        "tags": [
+          "Tasks"
+        ]
+      }
+    },
+    "/api/v1/task-manager/tasks/{id}/archive": {
+      "post": {
+        "operationId": "TaskArchiveController_archive",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Archive one record of task-manager/tasks",
         "tags": [
           "Tasks"
         ]
@@ -49543,6 +52728,41 @@
           }
         ],
         "summary": "Remove tag from task",
+        "tags": [
+          "Tasks"
+        ]
+      }
+    },
+    "/api/v1/task-manager/tasks/{id}/restore": {
+      "post": {
+        "operationId": "TaskArchiveController_restore",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Restore one archived record of task-manager/tasks",
         "tags": [
           "Tasks"
         ]
@@ -50277,7 +53497,7 @@
             "api-key": []
           }
         ],
-        "summary": "Delete a user",
+        "summary": "Archive an active user, delete an archived one",
         "tags": [
           "Users"
         ]
@@ -52510,7 +55730,17 @@
     "/api/v1/work-manager/time-tracking/categories": {
       "get": {
         "operationId": "NxTrackingCategoryController_getCategories",
-        "parameters": [],
+        "parameters": [
+          {
+            "description": "true lists the archived records instead of the active ones",
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
         "responses": {
           "401": {
             "description": "Unauthorized - Invalid or missing API key/token"
@@ -52562,6 +55792,78 @@
           }
         ],
         "summary": "Create a new tracking category",
+        "tags": [
+          "Tracking Categories"
+        ]
+      }
+    },
+    "/api/v1/work-manager/time-tracking/categories/archive-many": {
+      "post": {
+        "operationId": "TrackingCategoryBulkArchiveController_archiveMany",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveRecordsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Archive several records of work-manager/time-tracking/categories",
+        "tags": [
+          "Tracking Categories"
+        ]
+      }
+    },
+    "/api/v1/work-manager/time-tracking/categories/restore-many": {
+      "post": {
+        "operationId": "TrackingCategoryBulkArchiveController_restoreMany",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveRecordsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Restore several archived records of work-manager/time-tracking/categories",
         "tags": [
           "Tracking Categories"
         ]
@@ -52673,6 +55975,76 @@
           }
         ],
         "summary": "Update a tracking category",
+        "tags": [
+          "Tracking Categories"
+        ]
+      }
+    },
+    "/api/v1/work-manager/time-tracking/categories/{id}/archive": {
+      "post": {
+        "operationId": "TrackingCategoryArchiveController_archive",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Archive one record of work-manager/time-tracking/categories",
+        "tags": [
+          "Tracking Categories"
+        ]
+      }
+    },
+    "/api/v1/work-manager/time-tracking/categories/{id}/restore": {
+      "post": {
+        "operationId": "TrackingCategoryArchiveController_restore",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Restore one archived record of work-manager/time-tracking/categories",
         "tags": [
           "Tracking Categories"
         ]
@@ -53055,6 +56427,15 @@
               },
               "type": "array"
             }
+          },
+          {
+            "description": "true lists the archived records instead of the active ones",
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -53345,6 +56726,42 @@
         ]
       }
     },
+    "/api/v1/work-manager/time-tracking/trackings/archive-many": {
+      "post": {
+        "operationId": "TimeTrackingBulkArchiveController_archiveMany",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveRecordsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Archive several records of work-manager/time-tracking/trackings",
+        "tags": [
+          "Time Tracking"
+        ]
+      }
+    },
     "/api/v1/work-manager/time-tracking/trackings/delete-bulk": {
       "post": {
         "operationId": "NxTimeTrackingController_deleteTrackingsBulk",
@@ -53376,6 +56793,42 @@
           }
         ],
         "summary": "Bulk delete time tracking entries",
+        "tags": [
+          "Time Tracking"
+        ]
+      }
+    },
+    "/api/v1/work-manager/time-tracking/trackings/restore-many": {
+      "post": {
+        "operationId": "TimeTrackingBulkArchiveController_restoreMany",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveRecordsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Restore several archived records of work-manager/time-tracking/trackings",
         "tags": [
           "Time Tracking"
         ]
@@ -53487,6 +56940,76 @@
           }
         ],
         "summary": "Update a time tracking entry",
+        "tags": [
+          "Time Tracking"
+        ]
+      }
+    },
+    "/api/v1/work-manager/time-tracking/trackings/{id}/archive": {
+      "post": {
+        "operationId": "TimeTrackingArchiveController_archive",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Archive one record of work-manager/time-tracking/trackings",
+        "tags": [
+          "Time Tracking"
+        ]
+      }
+    },
+    "/api/v1/work-manager/time-tracking/trackings/{id}/restore": {
+      "post": {
+        "operationId": "TimeTrackingArchiveController_restore",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key/token"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient scopes"
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Restore one archived record of work-manager/time-tracking/trackings",
         "tags": [
           "Time Tracking"
         ]
@@ -53843,6 +57366,15 @@
             "required": true,
             "schema": {
               "type": "number"
+            }
+          },
+          {
+            "description": "true lists the archived records instead of the active ones",
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -54677,6 +58209,14 @@
     },
     {
       "description": "",
+      "name": "CostCategoryArchive"
+    },
+    {
+      "description": "",
+      "name": "CostCategoryBulkArchive"
+    },
+    {
+      "description": "",
       "name": "Credit notes"
     },
     {
@@ -54808,6 +58348,10 @@
       "name": "Pipelines"
     },
     {
+      "description": "",
+      "name": "PortfolioArchive"
+    },
+    {
       "description": "Manage CRM portfolios for contacts and companies",
       "name": "Portfolios"
     },
@@ -54830,6 +58374,10 @@
     {
       "description": "",
       "name": "PurchaseOrder"
+    },
+    {
+      "description": "",
+      "name": "ReceiptArchive"
     },
     {
       "description": "",
