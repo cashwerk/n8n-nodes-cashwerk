@@ -9391,6 +9391,14 @@
             "maxLength": 255,
             "type": "string"
           },
+          "titleAutomatic": {
+            "type": "boolean"
+          },
+          "titleReference": {
+            "maxLength": 120,
+            "nullable": true,
+            "type": "string"
+          },
           "type": {
             "enum": [
               "INVOICE",
@@ -11554,6 +11562,14 @@
             "maxLength": 255,
             "type": "string"
           },
+          "titleAutomatic": {
+            "type": "boolean"
+          },
+          "titleReference": {
+            "maxLength": 120,
+            "nullable": true,
+            "type": "string"
+          },
           "type": {
             "enum": [
               "INVOICE",
@@ -11847,6 +11863,14 @@
             "maxLength": 255,
             "type": "string"
           },
+          "titleAutomatic": {
+            "type": "boolean"
+          },
+          "titleReference": {
+            "maxLength": 120,
+            "nullable": true,
+            "type": "string"
+          },
           "type": {
             "enum": [
               "INVOICE",
@@ -11945,6 +11969,14 @@
           },
           "title": {
             "maxLength": 255,
+            "type": "string"
+          },
+          "titleAutomatic": {
+            "type": "boolean"
+          },
+          "titleReference": {
+            "maxLength": 120,
+            "nullable": true,
             "type": "string"
           },
           "type": {
@@ -14714,6 +14746,17 @@
         },
         "required": [
           "rules"
+        ],
+        "type": "object"
+      },
+      "SaveBoardAsPresetDto": {
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
         ],
         "type": "object"
       },
@@ -51114,6 +51157,16 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveBoardAsPresetDto"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "401": {
             "description": "Unauthorized - Invalid or missing API key/token"
